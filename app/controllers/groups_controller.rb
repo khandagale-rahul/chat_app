@@ -8,7 +8,7 @@ class GroupsController < ApplicationController
   
   # GET /groups/1 or /groups/1.json
   def show
-    @current_user_id = Current.session.id
+    current_user
   end
 
   # GET /groups/new

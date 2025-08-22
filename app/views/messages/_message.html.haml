@@ -1,8 +1,7 @@
 .row
   .message.mb-2.p-2.border-bottom{id: dom_id(message)}
-    %div{class: "#{@current_user_id == message.sender_id ? 'float-start' : 'float-end'}"}
+    %div{class: "#{current_user&.id == message.sender_id ? 'float-end' : 'float-start'}"}
       %small.text-muted
-        = message.sender.name
+        = message.sender.name || message.sender.email_address
         %span.ms-2= message.created_at.strftime("%m/%d/%Y %I:%M %p")
       %p.mb-0= message.text
-  
