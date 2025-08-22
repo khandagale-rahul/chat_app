@@ -14,26 +14,35 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_21_122943) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "group_members", force: :cascade do |t|
-    t.integer "group_id"
-    t.integer "user_id"
+  create_table "chat_members", force: :cascade do |t|
+    t.integer "chat_id", null: false
+    t.integer "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["chat_id", "user_id"], name: "index_chat_members_on_chat_id_and_user_id", unique: true
+    t.index ["chat_id"], name: "index_chat_members_on_chat_id"
+    t.index ["user_id"], name: "index_chat_members_on_user_id"
   end
 
-  create_table "groups", force: :cascade do |t|
-    t.string "name"
+  create_table "chats", force: :cascade do |t|
+    t.string "name", null: false
     t.string "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_chats_on_created_at"
+    t.index ["name"], name: "index_chats_on_name"
   end
 
   create_table "messages", force: :cascade do |t|
-    t.integer "group_id"
-    t.integer "sender_id"
-    t.text "text"
+    t.integer "chat_id", null: false
+    t.integer "sender_id", null: false
+    t.text "text", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["chat_id", "created_at"], name: "index_messages_on_chat_id_and_created_at"
+    t.index ["chat_id"], name: "index_messages_on_chat_id"
+    t.index ["created_at"], name: "index_messages_on_created_at"
+    t.index ["sender_id"], name: "index_messages_on_sender_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -42,6 +51,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_21_122943) do
     t.string "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_sessions_on_created_at"
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
@@ -55,5 +65,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_21_122943) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "chat_members", "chats"
+  add_foreign_key "chat_members", "users"
+  add_foreign_key "messages", "chats"
+  add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "sessions", "users"
 end

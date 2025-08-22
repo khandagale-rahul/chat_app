@@ -1,14 +1,14 @@
 class Message < ApplicationRecord
-  belongs_to :group
-  belongs_to :sender, class_name: 'User'
+  belongs_to :chat
+  belongs_to :sender, class_name: "User"
 
   after_create :broadcast_message
 
   def broadcast_message
-    ActionCable.server.broadcast("group_#{group.id}", {
+    ActionCable.server.broadcast("chat_#{chat.id}", {
       action: "new_message",
       message_html: ApplicationController.render(
-        partial: 'messages/message',
+        partial: "messages/message",
         locals: { message: self }
       )
     })

@@ -1,12 +1,12 @@
 Rails.application.routes.draw do
   # Mount ActionCable server
-  mount ActionCable.server => '/cable'
+  mount ActionCable.server => "/cable"
 
-  resources :groups do
+  resources :chats do
     resources :messages do
     end
   end
-  resources :group_members
+  resources :chat_members
   resource :session
   resources :passwords, param: :token
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -20,5 +20,5 @@ Rails.application.routes.draw do
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  root "groups#index"
+  root "chats#index"
 end

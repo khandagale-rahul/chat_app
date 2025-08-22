@@ -1,9 +1,9 @@
 class MessagesController < ApplicationController
-  before_action :set_group
+  before_action :set_chat
   before_action :set_message, only: %i[ show edit update destroy ]
 
   def index
-    @messages = @group.messages.includes(:sender).order(:created_at)
+    @messages = @chat.messages.includes(:sender).order(:created_at)
 
     render json: {}, status: :no_content
   end
@@ -12,22 +12,22 @@ class MessagesController < ApplicationController
   end
 
   def new
-    @message = @group.messages.build
+    @message = @chat.messages.build
   end
 
   def edit
   end
 
   def create
-    @message = @group.messages.build(message_params)
+    @message = @chat.messages.build(message_params)
     @message.sender = Current.user
 
     respond_to do |format|
       if @message.save
-        format.html { redirect_to @group, notice: "Message was successfully sent." }
-        format.json { render :show, status: :created, location: [@group, @message] }
+        format.html { redirect_to @chat, notice: "Message was successfully sent." }
+        format.json { render :show, status: :created, location: [ @chat, @message ] }
       else
-        format.html { redirect_to @group, alert: "Failed to send message." }
+        format.html { redirect_to @chat, alert: "Failed to send message." }
         format.json { render json: @message.errors, status: :unprocessable_entity }
       end
     end
@@ -55,15 +55,15 @@ class MessagesController < ApplicationController
   end
 
   private
-    def set_group
-      @group ||= Group.find(params.expect(:group_id))
+    def set_chat
+      @chat ||= Chat.find(params.expect(:chat_id))
     end
 
     def set_message
-      @message = @group.messages.find(params.expect(:id))
+      @message = @chat.messages.find(params.expect(:id))
     end
 
     def message_params
-      params.expect(message: [:text])
+      params.expect(message: [ :text ])
     end
 end

@@ -3,7 +3,7 @@
 %table
   %thead
     %tr
-      %th Group
+      %th Chat
       %th Sender
       %th Message
       %th
@@ -13,7 +13,7 @@
   %tbody
     - @messages.each do |message|
       %tr
-        %td= message.group_id
+        %td= message.chat_id
         %td= message.sender_id
         %td= message.message
         %td= link_to 'Show', message

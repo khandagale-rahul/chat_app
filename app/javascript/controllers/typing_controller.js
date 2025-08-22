@@ -3,7 +3,7 @@ import consumer from "channels/consumer"
 
 export default class extends Controller {
   static targets = ["input", "indicator"]
-  static values = { groupId: String }
+  static values = { chatId: String }
 
   connect() {
     this.typingTimer = null;
@@ -11,8 +11,8 @@ export default class extends Controller {
     this.typingUsers = new Set();
 
     this.subscription = consumer.subscriptions.create({
-      channel: "GroupChannel",
-      group_id: this.groupIdValue
+      channel: "ChatChannel",
+      chat_id: this.chatIdValue
     }, {
       connected: () => {
       },

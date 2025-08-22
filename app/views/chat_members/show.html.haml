@@ -1,0 +1,12 @@
+%p#notice= notice
+
+%p
+  %b Chat:
+  = @chat_member.chat_id
+%p
+  %b User:
+  = @chat_member.user_id
+
+= link_to 'Edit', edit_chat_member_path(@chat_member)
+\|
+= link_to 'Back', chat_members_path

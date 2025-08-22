@@ -1,0 +1,8 @@
+.container.mt-4
+  %h1.mb-4 Editing Chat
+
+  = render 'form'
+
+  .mt-4
+    = link_to 'Show', @chat, class: 'btn btn-outline-primary me-2'
+    = link_to 'Back', chats_path, class: 'btn btn-secondary'

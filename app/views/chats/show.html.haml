@@ -1,4 +1,4 @@
-.container.mt-4{data: {controller: "typing", typing_group_id_value: @group.id}}
+.container.mt-4{data: {controller: "typing", typing_chat_id_value: @chat.id}}
   - if notice
     .alert.alert-success.alert-dismissible.fade.show{role: "alert"}
       = notice
@@ -6,22 +6,22 @@
 
   .card
     .card-body
-      %h1.card-title= @group.name
+      %h1.card-title= @chat.name
       .mb-3
         %h5 Description:
-        %p.card-text= @group.description
+        %p.card-text= @chat.description
   .card
     .card-body
       %h5 Messages:
       #messages
-        = render @group.messages
+        = render @chat.messages
       %div{data: {typing_target: "indicator"}, style: 'display: none;', class: 'text-muted small mb-2'}
       .mt-3
-        = form_with url: group_messages_path(@group), model: Message.new, method: :post, local: true, data: {action: "submit->typing#formSubmitted"} do |f|
+        = form_with url: chat_messages_path(@chat), model: Message.new, method: :post, local: true, data: {action: "submit->typing#formSubmitted"} do |f|
           .input-group
             = f.text_field :text, class: 'form-control', placeholder: 'Type your message...', required: true, data: {typing_target: "input", action: "input->typing#inputChanged"}
             = f.submit 'Send', class: 'btn btn-primary'
 
   -# .mt-4
-  -#   = link_to 'Edit', edit_group_path(@group), class: 'btn btn-primary me-2'
-  -#   = link_to 'Back', groups_path, class: 'btn btn-secondary'
+  -#   = link_to 'Edit', edit_chat_path(@chat), class: 'btn btn-primary me-2'
+  -#   = link_to 'Back', chats_path, class: 'btn btn-secondary'

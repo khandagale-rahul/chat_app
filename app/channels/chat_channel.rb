@@ -1,7 +1,7 @@
-class GroupChannel < ApplicationCable::Channel
+class ChatChannel < ApplicationCable::Channel
   def subscribed
-    @group = Group.find(params[:group_id])
-    stream_from "group_#{@group.id}"
+    @chat = Chat.find(params[:chat_id])
+    stream_from "chat_#{@chat.id}"
   end
 
   def unsubscribed
@@ -9,7 +9,7 @@ class GroupChannel < ApplicationCable::Channel
   end
 
   def start_typing(data)
-    ActionCable.server.broadcast("group_#{@group.id}", {
+    ActionCable.server.broadcast("chat_#{@chat.id}", {
       action: "start_typing",
       user_id: current_user.id,
       username: current_user.email_address
@@ -17,7 +17,7 @@ class GroupChannel < ApplicationCable::Channel
   end
 
   def stop_typing(data = {})
-    ActionCable.server.broadcast("group_#{@group.id}", {
+    ActionCable.server.broadcast("chat_#{@chat.id}", {
       action: "stop_typing",
       user_id: current_user.id,
       username: current_user.email_address

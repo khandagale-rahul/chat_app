@@ -63,7 +63,7 @@ Rails.application.configure do
 
   # ActionCable configuration
   config.action_cable.url = "ws://localhost:3000/cable"
-  config.action_cable.allowed_request_origins = [/http:\/\/localhost:*/]
+  config.action_cable.allowed_request_origins = [ /http:\/\/localhost:*/ ]
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true

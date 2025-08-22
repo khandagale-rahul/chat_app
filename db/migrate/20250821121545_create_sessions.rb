@@ -7,5 +7,7 @@ class CreateSessions < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
+
+    add_index :sessions, :created_at
   end
 end

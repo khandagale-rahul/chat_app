@@ -1,10 +1,10 @@
-= form_for @group do |f|
-  - if @group.errors.any?
+= form_for @chat do |f|
+  - if @chat.errors.any?
     .alert.alert-danger{role: "alert"}
       %h4.alert-heading Error!
-      %p= "#{pluralize(@group.errors.count, "error")} prohibited this group from being saved:"
+      %p= "#{pluralize(@chat.errors.count, "error")} prohibited this chat from being saved:"
       %ul.mb-0
-        - @group.errors.full_messages.each do |message|
+        - @chat.errors.full_messages.each do |message|
           %li= message
 
   .mb-3

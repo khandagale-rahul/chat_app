@@ -1,0 +1,23 @@
+%h1 Listing chat_members
+
+%table
+  %thead
+    %tr
+      %th Chat
+      %th User
+      %th
+      %th
+      %th
+
+  %tbody
+    - @chat_members.each do |chat_member|
+      %tr
+        %td= chat_member.chat_id
+        %td= chat_member.user_id
+        %td= link_to 'Show', chat_member
+        %td= link_to 'Edit', edit_chat_member_path(chat_member)
+        %td= link_to 'Destroy', chat_member, method: :delete, data: { confirm: 'Are you sure?' }
+
+%br
+
+= link_to 'New Chat member', new_chat_member_path

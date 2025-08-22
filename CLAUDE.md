@@ -71,9 +71,9 @@ bin/rails assets:precompile
 ### Core Models
 - **User**: Authentication with `has_secure_password`, email normalization
 - **Session**: User session management with IP and user agent tracking  
-- **Group**: Chat groups/rooms
-- **GroupMember**: Join table for users in groups
-- **Message**: Messages within groups with sender tracking
+- **Chat**: Chat rooms/groups
+- **ChatMember**: Join table for users in chats
+- **Message**: Messages within chats with sender tracking
 
 ### Authentication System
 - Session-based authentication via `Authentication` concern in `app/controllers/concerns/authentication.rb`
@@ -92,15 +92,15 @@ bin/rails assets:precompile
 - Uses Rails 8's new Solid stack for caching, background jobs, and WebSocket connections
 
 ### Real-time Features
-- **ActionCable WebSockets** for real-time messaging via `GroupChannel`
+- **ActionCable WebSockets** for real-time messaging via `ChatChannel`
 - **Live typing indicators** using Stimulus controller (`typing_controller.js`)
 - **Message broadcasting** with Turbo Streams for instant message delivery
-- **Channel subscriptions** per group for isolated real-time communication
+- **Channel subscriptions** per chat for isolated real-time communication
 
 ### Key Patterns
 - Controllers follow RESTful conventions with JSON API support via Jbuilder
 - HAML templates for cleaner view syntax
 - Authentication concern included in `ApplicationController`
 - Uses Rails 8's new authentication patterns with `Current` for request-scoped data
-- Messages automatically broadcast to group channels after creation
-- Nested routing: groups contain messages (`/groups/:group_id/messages`)
+- Messages automatically broadcast to chat channels after creation
+- Nested routing: chats contain messages (`/chats/:chat_id/messages`)
