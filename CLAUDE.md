@@ -91,8 +91,16 @@ bin/rails assets:precompile
 - Multiple databases: primary (app data), cache (Solid Cache), queue (Solid Queue), cable (Solid Cable)
 - Uses Rails 8's new Solid stack for caching, background jobs, and WebSocket connections
 
+### Real-time Features
+- **ActionCable WebSockets** for real-time messaging via `GroupChannel`
+- **Live typing indicators** using Stimulus controller (`typing_controller.js`)
+- **Message broadcasting** with Turbo Streams for instant message delivery
+- **Channel subscriptions** per group for isolated real-time communication
+
 ### Key Patterns
 - Controllers follow RESTful conventions with JSON API support via Jbuilder
 - HAML templates for cleaner view syntax
 - Authentication concern included in `ApplicationController`
 - Uses Rails 8's new authentication patterns with `Current` for request-scoped data
+- Messages automatically broadcast to group channels after creation
+- Nested routing: groups contain messages (`/groups/:group_id/messages`)

@@ -13,7 +13,6 @@
   .card
     .card-body
       %h5 Messages:
-      = turbo_stream_from @group, 'messages'
       #messages
         = render @group.messages
       %div{data: {typing_target: "indicator"}, style: 'display: none;', class: 'text-muted small mb-2'}

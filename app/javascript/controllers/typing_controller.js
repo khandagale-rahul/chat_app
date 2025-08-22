@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { createConsumer } from "@rails/actioncable"
+import consumer from "channels/consumer"
 
 export default class extends Controller {
   static targets = ["input", "indicator"]
@@ -9,9 +9,8 @@ export default class extends Controller {
     this.typingTimer = null;
     this.isTyping = false;
     this.typingUsers = new Set();
-    this.consumer = createConsumer();
 
-    this.subscription = this.consumer.subscriptions.create({
+    this.subscription = consumer.subscriptions.create({
       channel: "GroupChannel",
       group_id: this.groupIdValue
     }, {
@@ -30,6 +29,10 @@ export default class extends Controller {
         } else if (data.action === 'stop_typing') {
           this.typingUsers.delete(data.username);
           this.updateTypingIndicator();
+        } else if (data.action === 'new_message') {
+          const messagesContainer = document.getElementById('messages');
+          messagesContainer.insertAdjacentHTML('beforeend', data.message_html);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
       }
     });

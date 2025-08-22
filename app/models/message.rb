@@ -5,11 +5,12 @@ class Message < ApplicationRecord
   after_create :broadcast_message
 
   def broadcast_message
-    broadcast_append_to(
-      [group, "messages"],
-      target: 'messages',
-      partial: 'messages/message',
-      locals: { message: self }
-    )
+    ActionCable.server.broadcast("group_#{group.id}", {
+      action: "new_message",
+      message_html: ApplicationController.render(
+        partial: 'messages/message',
+        locals: { message: self }
+      )
+    })
   end
 end
