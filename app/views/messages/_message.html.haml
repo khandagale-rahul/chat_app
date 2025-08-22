@@ -1,7 +1,14 @@
-.row
-  .message.mb-2.p-2.border-bottom{id: dom_id(message)}
-    %div{class: "#{current_user&.id == message.sender_id ? 'float-end' : 'float-start'}"}
-      %small.text-muted
-        = message.sender.name || message.sender.email_address
-        %span.ms-2= message.created_at.strftime("%m/%d/%Y %I:%M %p")
-      %p.mb-0= message.text
+- is_sent = current_user&.id == message.sender_id
+.message-bubble{id: dom_id(message), class: is_sent ? 'sent' : 'received'}
+  .message-content
+    - unless is_sent
+      .sender-name
+        = message.sender.name || message.sender.email_address.split('@').first.titleize
+    
+    .message-text= simple_format(message.text, {}, wrapper_tag: "span")
+    
+    .message-meta
+      .message-time= message.created_at.strftime("%H:%M")
+      - if is_sent
+        .message-status.delivered
+          %i.bi.bi-check-all

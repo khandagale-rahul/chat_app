@@ -1,27 +1,62 @@
-.container.mt-4{data: {controller: "typing", typing_chat_id_value: @chat.id}}
-  - if notice
-    .alert.alert-success.alert-dismissible.fade.show{role: "alert"}
-      = notice
-      %button.btn-close{type: "button", data: {bs_dismiss: "alert"}, aria: {label: "Close"}}
+.whatsapp-container{data: {controller: "typing mobile-navigation", typing_chat_id_value: @chat.id, mobile_navigation_chat_list_value: ".chat-list-panel", mobile_navigation_chat_panel_value: ".chat-panel"}}
+  -# Chat List Panel (Left Side)
+  .chat-list-panel{data: {mobile_navigation_target: "chatList"}}
+    .chat-list-header
+      %h1 Chats
+      .d-flex.justify-content-end.gap-2.mt-2
+        = link_to new_chat_path, class: 'btn btn-sm', style: 'background: var(--whatsapp-accent); color: white; border-radius: 20px;', title: 'New Chat' do
+          %i.bi.bi-plus-lg
+          New Chat
 
-  .card
-    .card-body
-      %h1.card-title= @chat.name
-      .mb-3
-        %h5 Description:
-        %p.card-text= @chat.description
-  .card
-    .card-body
-      %h5 Messages:
-      #messages
-        = render @chat.messages
-      %div{data: {typing_target: "indicator"}, style: 'display: none;', class: 'text-muted small mb-2'}
-      .mt-3
-        = form_with url: chat_messages_path(@chat), model: Message.new, method: :post, local: true, data: {action: "submit->typing#formSubmitted"} do |f|
-          .input-group
-            = f.text_field :text, class: 'form-control', placeholder: 'Type your message...', required: true, data: {typing_target: "input", action: "input->typing#inputChanged"}
-            = f.submit 'Send', class: 'btn btn-primary'
+    .chat-list
+      - Chat.all.each do |chat|
+        = link_to chat, class: "chat-item text-decoration-none #{'active' if chat == @chat}", data: {action: "click->mobile-navigation#showChatPanel"} do
+          .chat-avatar
+            = chat.name.first.upcase
+          .chat-info
+            %h3.chat-name= chat.name
+            %p.chat-preview
+              - if chat.messages.any?
+                = truncate(chat.messages.last.text, length: 50)
+              - else
+                No messages yet
+          .chat-time
+            - if chat.messages.any?
+              = chat.messages.last.created_at.strftime("%H:%M")
+            - else
+              = chat.created_at.strftime("%m/%d")
 
-  -# .mt-4
-  -#   = link_to 'Edit', edit_chat_path(@chat), class: 'btn btn-primary me-2'
-  -#   = link_to 'Back', chats_path, class: 'btn btn-secondary'
+  -# Chat Panel (Right Side)  
+  .chat-panel.active{data: {mobile_navigation_target: "chatPanel"}}
+    -# Chat Header
+    .chat-header
+      %button.back-button.d-block-mobile{data: {action: "click->mobile-navigation#backToChatList"}}
+        %i.bi.bi-arrow-left
+      .chat-avatar
+        = @chat.name.first.upcase
+      -# .chat-info
+      -#   %h1= @chat.name
+      -#   %p.chat-status
+      -#     - member_count = @chat.chat_members.count
+      -#     = pluralize(member_count, 'member')
+      -#     - if @chat.description.present?
+      -#       • #{@chat.description}
+
+    -# Messages Area
+    .messages-container#messages
+      = render @chat.messages.includes(:sender)
+
+      -# Typing Indicator
+      %div.typing-indicator{data: {typing_target: "indicator"}, style: 'display: none;'}
+        %span Someone is typing
+        .typing-dots
+          %span
+          %span  
+          %span
+
+    -# Message Input
+    .message-input-container
+      = form_with url: chat_messages_path(@chat), model: Message.new, method: :post, local: true, class: 'message-input-form', data: {action: "submit->typing#formSubmitted"} do |f|
+        = f.text_area :text, class: 'message-input', placeholder: 'Type a message...', required: true, rows: 1, data: {typing_target: "input", action: "input->typing#inputChanged keydown->typing#handleEnter"}
+        %button.send-button{type: 'submit'}
+          %i.bi.bi-send-fill

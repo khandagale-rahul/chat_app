@@ -25,10 +25,10 @@ class MessagesController < ApplicationController
     respond_to do |format|
       if @message.save
         format.html { redirect_to @chat, notice: "Message was successfully sent." }
-        format.json { render :show, status: :created, location: [ @chat, @message ] }
+        format.turbo_stream { render turbo_stream: {}, status: :no_content }
       else
         format.html { redirect_to @chat, alert: "Failed to send message." }
-        format.json { render json: @message.errors, status: :unprocessable_entity }
+        format.turbo_stream { render turbo_stream: @message.errors, status: :unprocessable_entity }
       end
     end
   end
