@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 import consumer from "channels/consumer"
 
+// Connects to data-controller="chat"
 export default class extends Controller {
   static targets = ["input", "indicator"]
-  static values = { chatId: String }
+  static values = { id: String }
 
   connect() {
     this.typingTimer = null;
@@ -12,15 +13,11 @@ export default class extends Controller {
 
     this.subscription = consumer.subscriptions.create({
       channel: "ChatChannel",
-      chat_id: this.chatIdValue
+      chat_id: this.idValue
     }, {
-      connected: () => {
-        console.log("Connected to chat channel");
-      },
+      connected: () => {},
 
-      disconnected: () => {
-        console.log("Disconnected from chat channel");
-      },
+      disconnected: () => {},
 
       received: (data) => {
         if (data.action === 'start_typing') {
@@ -32,7 +29,7 @@ export default class extends Controller {
           this.typingUsers.delete(data.username);
           this.updateTypingIndicator();
         } else if (data.action === 'new_message') {
-          this.addNewMessage(data.message_html);
+          this.addReceivedMessage(data);
         }
       }
     });
@@ -58,6 +55,7 @@ export default class extends Controller {
 
   formSubmitted(event) {
     this.stopTyping();
+    this.addSentMessage(this.inputTarget.value);
     
     // Clear the input after sending
     setTimeout(() => {
@@ -68,10 +66,44 @@ export default class extends Controller {
     }, 100);
   }
 
+  addSentMessage(text) {
+    const nextMessage = document.getElementById('next_message');
+    if (nextMessage) {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = now.getMinutes();
+      // Build the message bubble
+      const messageHtml = `
+        <div class="message-bubble sent">
+          <div class="message-content">
+            <div class="message-text">
+              ${text || ""}
+            </div>
+            <div class="message-meta">
+              <div class="message-time">
+                ${hours}:${minutes}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+  
+      // Convert HTML string into a DOM node
+      const temp = document.createElement("div");
+      temp.innerHTML = messageHtml.trim();
+      const newMessageNode = temp.firstChild;
+  
+      // Insert new message BEFORE #next_message, so it stays at the bottom
+      nextMessage.parentNode.insertBefore(newMessageNode, nextMessage);
+  
+      // Smooth scroll to bottom
+      this.scrollToBottom();
+    }
+  }
+
   handleEnter(event) {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      this.formSubmitted();
       event.target.closest('form').requestSubmit();
     }
   }
@@ -90,17 +122,36 @@ export default class extends Controller {
     }
   }
 
-  addNewMessage(messageHtml) {
-    const messagesContainer = document.getElementById('messages');
-    if (messagesContainer) {
-      // Insert the new message before the typing indicator
-      const typingIndicator = messagesContainer.querySelector('.typing-indicator');
-      if (typingIndicator) {
-        typingIndicator.insertAdjacentHTML('beforebegin', messageHtml);
-      } else {
-        messagesContainer.insertAdjacentHTML('beforeend', messageHtml);
-      }
-      
+  addReceivedMessage(data = {}) {
+    const nextMessage = document.getElementById('next_message');
+    if (nextMessage) {
+      // Build the message bubble
+      const messageHtml = `
+        <div class="message-bubble received">
+          <div class="message-content">
+            <div class="sender-name">
+              ${data['sender_name'] || ""}
+            </div>
+            <div class="message-text">
+              ${data['text'] || ""}
+            </div>
+            <div class="message-meta">
+              <div class="message-time">
+                ${data['time'] || ""}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+  
+      // Convert HTML string into a DOM node
+      const temp = document.createElement("div");
+      temp.innerHTML = messageHtml.trim();
+      const newMessageNode = temp.firstChild;
+  
+      // Insert new message BEFORE #next_message, so it stays at the bottom
+      nextMessage.parentNode.insertBefore(newMessageNode, nextMessage);
+  
       // Smooth scroll to bottom
       this.scrollToBottom();
     }

@@ -1,4 +1,4 @@
-.whatsapp-container{data: {controller: "typing mobile-navigation", typing_chat_id_value: @chat.id, mobile_navigation_chat_list_value: ".chat-list-panel", mobile_navigation_chat_panel_value: ".chat-panel"}}
+.whatsapp-container{data: {controller: "chat mobile-navigation", chat_id_value: @chat.id, mobile_navigation_chat_list_value: ".chat-list-panel", mobile_navigation_chat_panel_value: ".chat-panel"}}
   -# Chat List Panel (Left Side)
   .chat-list-panel{data: {mobile_navigation_target: "chatList"}}
     .chat-list-header
@@ -10,21 +10,38 @@
 
     .chat-list
       - Chat.all.each do |chat|
-        = link_to chat, class: "chat-item text-decoration-none #{'active' if chat == @chat}", data: {action: "click->mobile-navigation#showChatPanel"} do
-          .chat-avatar
-            = chat.name.first.upcase
-          .chat-info
-            %h3.chat-name= chat.name
-            %p.chat-preview
+        - if chat == @chat
+          .chat-item.text-decoration-none.active
+            .chat-avatar
+              = chat.name.first.upcase
+            .chat-info
+              %h3.chat-name= chat.name
+              %p.chat-preview
+                - if chat.messages.any?
+                  = truncate(chat.messages.last.text, length: 50)
+                - else
+                  No messages yet
+            .chat-time
               - if chat.messages.any?
-                = truncate(chat.messages.last.text, length: 50)
+                = chat.messages.last.created_at.strftime("%H:%M")
               - else
-                No messages yet
-          .chat-time
-            - if chat.messages.any?
-              = chat.messages.last.created_at.strftime("%H:%M")
-            - else
-              = chat.created_at.strftime("%m/%d")
+                = chat.created_at.strftime("%m/%d")
+        - else
+          = link_to chat, class: "chat-item text-decoration-none", data: {action: "click->mobile-navigation#showChatPanel"} do
+            .chat-avatar
+              = chat.name.first.upcase
+            .chat-info
+              %h3.chat-name= chat.name
+              %p.chat-preview
+                - if chat.messages.any?
+                  = truncate(chat.messages.last.text, length: 50)
+                - else
+                  No messages yet
+            .chat-time
+              - if chat.messages.any?
+                = chat.messages.last.created_at.strftime("%H:%M")
+              - else
+                = chat.created_at.strftime("%m/%d")
 
   -# Chat Panel (Right Side)  
   .chat-panel.active{data: {mobile_navigation_target: "chatPanel"}}
@@ -45,9 +62,9 @@
     -# Messages Area
     .messages-container#messages
       = render @chat.messages.includes(:sender)
-
+      #next_message
       -# Typing Indicator
-      %div.typing-indicator{data: {typing_target: "indicator"}, style: 'display: none;'}
+      %div.typing-indicator{data: {chat_target: "indicator"}, style: 'display: none;'}
         %span Someone is typing
         .typing-dots
           %span
@@ -56,7 +73,7 @@
 
     -# Message Input
     .message-input-container
-      = form_with url: chat_messages_path(@chat), model: Message.new, method: :post, local: true, class: 'message-input-form', data: {action: "submit->typing#formSubmitted"} do |f|
-        = f.text_area :text, class: 'message-input', placeholder: 'Type a message...', required: true, rows: 1, data: {typing_target: "input", action: "input->typing#inputChanged keydown->typing#handleEnter"}
+      = form_with url: chat_messages_path(@chat), model: Message.new, method: :post, local: true, class: 'message-input-form', data: {action: "submit->chat#formSubmitted"} do |f|
+        = f.text_area :text, class: 'message-input', placeholder: 'Type a message...', required: true, rows: 1, data: {chat_target: "input", action: "input->chat#inputChanged keydown->chat#handleEnter"}
         %button.send-button{type: 'submit'}
           %i.bi.bi-send-fill

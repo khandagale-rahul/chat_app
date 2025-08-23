@@ -19,21 +19,29 @@ user2 = User.find_or_initialize_by(email_address: 'tk@example.com') do |u|
 end
 user2.save!
 
+user3 = User.find_or_initialize_by(email_address: 'ttt@example.com') do |u|
+  u.name = 'Snehal Kumari'
+  u.phone_number = '2234467890'
+  u.password = 'password'
+end
+user3.save!
+
 puts "Created #{User.count} users"
 
 # Create 1 chat
-chat = Chat.find_or_create_by!(name: 'Test Chat') do |c|
+chat1 = Chat.find_or_create_by!(name: 'Test Chat') do |c|
   c.description = 'A simple test chat'
 end
 
-puts "Created chat: #{chat.name}"
+puts "Created chat: #{chat1.name}"
 
-# Add both users to the chat
-ChatMember.find_or_create_by!(chat: chat, user: user1)
-ChatMember.find_or_create_by!(chat: chat, user: user2)
+# Add both users to the chat1
+ChatMember.find_or_create_by!(chat: chat1, user: user1)
+ChatMember.find_or_create_by!(chat: chat1, user: user2)
+puts "Added users to chat1"
 
-puts "Added users to chat"
-
-puts "Seed data creation completed!"
-puts "Users: #{User.pluck(:name, :email_address)}"
-puts "Chat: #{chat.name} (#{chat.chat_members.count} members)"
+chat2 = Chat.find_or_create_by!(name: '2nd chat') do |c|
+  c.description = 'A simple test chat'
+end
+ChatMember.find_or_create_by!(chat: chat2, user: user1)
+ChatMember.find_or_create_by!(chat: chat2, user: user3)

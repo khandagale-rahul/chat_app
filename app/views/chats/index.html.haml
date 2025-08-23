@@ -2,11 +2,6 @@
   .chat-list-panel.active{data: {mobile_navigation_target: "chatList"}}
     .chat-list-header
       %h1 Chats
-      .d-flex.justify-content-end.gap-2.mt-2
-        = link_to new_chat_path, class: 'btn btn-sm', style: 'background: var(--whatsapp-accent); color: white; border-radius: 20px;', title: 'New Chat' do
-          %i.bi.bi-plus-lg
-          New Chat
-
     .chat-list
       - if @chats.any?
         - @chats.each do |chat|
