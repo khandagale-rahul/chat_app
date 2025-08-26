@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["chatList", "chatPanel"]
+  static targets = ["chatList", "chatPanel", "emptyChatPanel"]
 
   connect() {
     // Only initialize if we have the required elements

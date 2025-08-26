@@ -50,10 +50,5 @@
       }
 
   %body
-    -# Show alerts only on non-chat pages
-    - if notice && !request.path.match(/\/chats\/\d+$/)
-      .alert.alert-success.alert-dismissible.fade.show.position-absolute{role: "alert", style: "top: 10px; right: 10px; z-index: 9999;"}
-        = notice
-        %button.btn-close{type: "button", data: {bs_dismiss: "alert"}, aria: {label: "Close"}}
-    
+    = render 'layouts/sidebar'
     = yield
