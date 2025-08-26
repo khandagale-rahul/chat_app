@@ -59,6 +59,8 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  height: 100vh;
+  position: relative;
   background: var(--whatsapp-bg-chat);
   background-image: url("data:image/svg+xml,%3csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3e%3cdefs%3e%3cpattern id='a' patternUnits='userSpaceOnUse' width='20' height='20' patternTransform='scale(1) rotate(0)'%3e%3crect x='0' y='0' width='100%25' height='100%25' fill='%23e5ddd5'/%3e%3cpath d='M10 0v20M0 10h20' stroke-width='0.5' stroke='%23ffffff' opacity='0.1'/%3e%3c/pattern%3e%3c/defs%3e%3crect width='100%25' height='100%25' fill='url(%23a)'/%3e%3c/svg%3e");
 }
@@ -66,6 +68,7 @@
 @media (max-width: 768px) {
   .chat-panel {
     display: none;
+    height: calc(100vh - 56px);
   }
 
   .chat-panel.active {
@@ -217,6 +220,7 @@
   flex: 1;
   overflow-y: auto;
   padding: 20px;
+  padding-bottom: 100px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -371,6 +375,10 @@
   background: var(--whatsapp-bg-panel);
   padding: 16px 20px;
   border-top: 1px solid var(--whatsapp-border);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
 }
 
 .message-input-form {

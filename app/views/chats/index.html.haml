@@ -50,16 +50,15 @@
       #prev_message
       #next_message
       -# Typing Indicator
-      %div.typing-indicator{data: {chat_target: "indicator"}, style: 'display: none;'}
+      %div.typing-indicator{data: {user_target: "indicator"}, style: 'display: none;'}
         %span Someone is typing
         .typing-dots
           %span
           %span  
           %span
-
     -# Message Input
     .message-input-container
-      = form_with url: nil, method: :post, local: true, class: 'message-input-form', data: {action: "submit->chat#formSubmitted"} do |f|
-        = f.text_area :text, class: 'message-input', placeholder: 'Type a message...', required: true, rows: 1, data: {chat_target: "input", action: "input->chat#inputChanged keydown->chat#handleEnter"}
+      = form_with url: nil, scope: :message, method: :post, local: true, class: 'message-input-form', data: {action: "submit->user#formSubmitted", user_target: "formUrl"} do |f|
+        = f.text_area :text, class: 'message-input', placeholder: 'Type a message...', required: true, rows: 1, data: {user_target: "input", action: "input->user#inputChanged keydown->user#handleEnter"}
         %button.send-button{type: 'submit'}
           %i.bi.bi-send-fill

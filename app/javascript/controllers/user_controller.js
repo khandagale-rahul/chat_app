@@ -3,7 +3,7 @@ import consumer from "channels/consumer"
 
 // Connects to data-controller="user"
 export default class extends Controller {
-  static targets = ["input", "indicator", "emptyChatPanel", "chatPanel"]
+  static targets = ["input", "indicator", "emptyChatPanel", "chatPanel", "formUrl"]
   static values = { id: String };
 
   connect() {
@@ -50,6 +50,8 @@ export default class extends Controller {
   }
   
   handleBulkReceivedMessages(messages) {
+    this.clearAllMessages();
+
     messages.forEach(message => {
       const now = new Date();
       const hours = now.getHours();
@@ -59,9 +61,22 @@ export default class extends Controller {
     });
   }
 
+  clearAllMessages() {
+    const prev = document.getElementById("prev_message");
+    const next = document.getElementById("next_message");
+
+    let node = prev.nextSibling;
+    while (node && node !== next) {
+      const toRemove = node;
+      node = node.nextSibling;
+      toRemove.remove();
+    }
+  }
+
   chatOpened(event) {
     const chatId = event.currentTarget.getAttribute('data-value')
     this.getRecentMessages(chatId);
+    this.formUrlTarget.action = `${window.location.origin}/chats/${chatId}/messages`
     this.chatPanelTarget.style.display = 'block';
     this.emptyChatPanelTarget.style.display = 'none';
   }
@@ -143,7 +158,7 @@ export default class extends Controller {
     }
 
     // Smooth scroll to bottom
-    // this.scrollToBottom();
+    this.scrollToBottom();
   }
 
   handleEnter(event) {
