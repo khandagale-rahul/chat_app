@@ -7,7 +7,8 @@ export default class extends Controller {
   static values = { id: String };
 
   connect() {
-    this.lastId = null;
+    this.chatId = null;
+    this.topId = null;
     this.typingTimer = null;
     this.isTyping = false;
     this.typingUsers = new Set();
@@ -17,7 +18,6 @@ export default class extends Controller {
       id: this.idValue
     }, {
       connected: () => {
-        console.log(this.idValue);
       },
 
       disconnected: () => {},
@@ -40,18 +40,48 @@ export default class extends Controller {
       }
     });
 
+    // Setup scroll listener for top detection
+    this.setupScrollListener();
+
     // Auto-scroll to bottom on page load
-    this.scrollToBottom();
+    // this.scrollToBottom();
   }
 
   disconnect() {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+
+    const messagesContainer = document.getElementById('messages');
+    if (messagesContainer && this.scrollHandler) {
+      messagesContainer.removeEventListener('scroll', this.scrollHandler);
+    }
+  }
+
+  setupScrollListener() {
+    const messagesContainer = document.getElementById('messages');
+    if (!messagesContainer) return;
+
+    this.scrollHandler = () => {
+      const container = document.getElementById('messages');
+      const scrollTop = container.scrollTop;
+      const scrollThreshold = 1; // Pixels from top to trigger
+
+      if (scrollTop <= scrollThreshold) {
+        this.handleScrollToTop();
+      }
+    };
+
+    messagesContainer.addEventListener('scroll', this.scrollHandler);
+  }
+
+  handleScrollToTop() {
+    if (this.topId) {
+      this.fetchMessages();
+    }
   }
 
   handleBulkReceivedMessages(messages) {
-    this.clearAllMessages();
     const messages_length = messages.length
 
     messages.forEach((message, index) => {
@@ -61,9 +91,10 @@ export default class extends Controller {
       const isSent = message.sender_id.toString() == this.idValue;
       this.addMessageOnChat(message.text, isSent, hours, minutes, false);
       if (messages_length == (index + 1)) {
-        this.lastId = message.id
+        this.topId = message.id
       }
     });
+
   }
 
   clearAllMessages() {
@@ -79,16 +110,19 @@ export default class extends Controller {
   }
 
   chatOpened(event) {
-    const chatId = event.currentTarget.getAttribute('data-value')
-    this.fetchMessages(chatId);
-    this.formUrlTarget.action = `${window.location.origin}/chats/${chatId}/messages`
+    this.clearAllMessages();
+    this.topId = null;
+    this.chatId = event.currentTarget.getAttribute('data-value')
+    this.fetchMessages();
+    this.formUrlTarget.action = `${window.location.origin}/chats/${this.chatId}/messages`
     this.chatPanelTarget.style.display = 'block';
     this.emptyChatPanelTarget.style.display = 'none';
   }
 
-  fetchMessages(chatId) {
+  fetchMessages() {
     if (this.subscription) {
-      this.subscription.perform('get_last_messages', { chat_id: chatId, last_id: this.lastId });
+      this.subscription.perform('get_last_messages', { chat_id: this.chatId, top_id: this.topId });
+      this.topId = null;
     }
   }
 
@@ -163,7 +197,7 @@ export default class extends Controller {
     }
 
     // Smooth scroll to bottom after DOM updates
-    this.scrollToBottom();
+    // this.scrollToBottom();
   }
 
   handleEnter(event) {
@@ -184,41 +218,6 @@ export default class extends Controller {
     if (this.isTyping && this.subscription) {
       this.isTyping = false;
       this.subscription.perform('stop_typing');
-    }
-  }
-
-  addReceivedMessage(data = {}) {
-    const nextMessage = document.getElementById('next_message');
-    if (nextMessage) {
-      // Build the message bubble
-      const messageHtml = `
-        <div class="message-bubble received">
-          <div class="message-content">
-            <div class="sender-name">
-              ${data['sender_name'] || ""}
-            </div>
-            <div class="message-text">
-              ${data['text'] || ""}
-            </div>
-            <div class="message-meta">
-              <div class="message-time">
-                ${data['time'] || ""}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Convert HTML string into a DOM node
-      const temp = document.createElement("div");
-      temp.innerHTML = messageHtml.trim();
-      const newMessageNode = temp.firstChild;
-
-      // Insert new message BEFORE #next_message, so it stays at the bottom
-      nextMessage.parentNode.insertBefore(newMessageNode, nextMessage);
-
-      // Smooth scroll to bottom
-      this.scrollToBottom();
     }
   }
 
@@ -254,7 +253,7 @@ export default class extends Controller {
       this.indicatorTarget.style.display = 'block';
 
       // Auto-scroll when typing indicator appears
-      this.scrollToBottom();
+      // this.scrollToBottom();
     }
   }
 }

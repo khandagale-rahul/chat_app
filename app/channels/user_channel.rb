@@ -15,12 +15,16 @@ class UserChannel < ApplicationCable::Channel
 
   def get_last_messages(data)
     chat = current_user.chats.find_by(id: data["chat_id"])
+    messages = chat.messages
+    messages = messages.where("id < ?", data["top_id"]) if data["top_id"].present?
+    messages = messages.order(id: :desc).limit(20)
+
     if chat
       UserChannel.broadcast_to(
         current_user,
         {
           action: "bulk_chats",
-          messages: chat.messages.order(id: :desc).first(10).map do |message|
+          messages: messages.map do |message|
             {
               sender_id: message.sender_id, text: message.text, created_at: message.created_at, id: message.id
             }
