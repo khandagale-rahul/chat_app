@@ -92,15 +92,22 @@ bin/rails assets:precompile
 - Uses Rails 8's new Solid stack for caching, background jobs, and WebSocket connections
 
 ### Real-time Features
-- **ActionCable WebSockets** for real-time messaging via `ChatChannel`
-- **Live typing indicators** using Stimulus controller (`typing_controller.js`)
-- **Message broadcasting** with Turbo Streams for instant message delivery
-- **Channel subscriptions** per chat for isolated real-time communication
+- **ActionCable WebSockets** for real-time messaging via `ChatChannel` and `UserChannel`
+- **Live typing indicators** using Stimulus controller (`user_controller.js`)
+- **Message broadcasting** with ActionCable after creation (not Turbo Streams)
+- **Dual channel system**: `UserChannel` for bulk message loading, `ChatChannel` for typing indicators
+- **Channel subscriptions** per user and per chat for isolated real-time communication
 
 ### Key Patterns
 - Controllers follow RESTful conventions with JSON API support via Jbuilder
 - HAML templates for cleaner view syntax
 - Authentication concern included in `ApplicationController`
 - Uses Rails 8's new authentication patterns with `Current` for request-scoped data
-- Messages automatically broadcast to chat channels after creation
+- Messages automatically broadcast to chat channels after creation via `after_commit` callback
 - Nested routing: chats contain messages (`/chats/:chat_id/messages`)
+
+## Real-time Messaging Flow
+- **Message Creation**: Users send messages via `MessagesController#create` with Turbo form submission
+- **Broadcasting**: `Message` model's `after_commit` callback broadcasts to other chat members via `ActionCable`
+- **Message Loading**: `UserChannel#get_last_messages` handles bulk message retrieval for chat switching
+- **Frontend Updates**: `user_controller.js` handles real-time message display and chat UI updates

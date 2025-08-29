@@ -7,6 +7,7 @@ export default class extends Controller {
   static values = { id: String };
 
   connect() {
+    this.lastId = null;
     this.typingTimer = null;
     this.isTyping = false;
     this.typingUsers = new Set();
@@ -42,22 +43,26 @@ export default class extends Controller {
     // Auto-scroll to bottom on page load
     this.scrollToBottom();
   }
-  
+
   disconnect() {
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
   }
-  
+
   handleBulkReceivedMessages(messages) {
     this.clearAllMessages();
+    const messages_length = messages.length
 
-    messages.forEach(message => {
+    messages.forEach((message, index) => {
       const now = new Date();
       const hours = now.getHours();
       const minutes = now.getMinutes();
       const isSent = message.sender_id.toString() == this.idValue;
       this.addMessageOnChat(message.text, isSent, hours, minutes, false);
+      if (messages_length == (index + 1)) {
+        this.lastId = message.id
+      }
     });
   }
 
@@ -75,15 +80,15 @@ export default class extends Controller {
 
   chatOpened(event) {
     const chatId = event.currentTarget.getAttribute('data-value')
-    this.getRecentMessages(chatId);
+    this.fetchMessages(chatId);
     this.formUrlTarget.action = `${window.location.origin}/chats/${chatId}/messages`
     this.chatPanelTarget.style.display = 'block';
     this.emptyChatPanelTarget.style.display = 'none';
   }
 
-  getRecentMessages(chatId) {
+  fetchMessages(chatId) {
     if (this.subscription) {
-      this.subscription.perform('get_last_messages', { chat_id: chatId });
+      this.subscription.perform('get_last_messages', { chat_id: chatId, last_id: this.lastId });
     }
   }
 
@@ -102,7 +107,7 @@ export default class extends Controller {
     const hours = now.getHours();
     const minutes = now.getMinutes();
     this.addMessageOnChat(this.inputTarget.value, true, hours, minutes, true);
-    
+
     // Clear the input after sending
     setTimeout(() => {
       if (this.inputTarget) {
@@ -157,7 +162,7 @@ export default class extends Controller {
       prevMessage.parentNode.insertBefore(newMessageNode, prevMessage.nextSibling);
     }
 
-    // Smooth scroll to bottom
+    // Smooth scroll to bottom after DOM updates
     this.scrollToBottom();
   }
 
@@ -203,15 +208,15 @@ export default class extends Controller {
           </div>
         </div>
       `;
-  
+
       // Convert HTML string into a DOM node
       const temp = document.createElement("div");
       temp.innerHTML = messageHtml.trim();
       const newMessageNode = temp.firstChild;
-  
+
       // Insert new message BEFORE #next_message, so it stays at the bottom
       nextMessage.parentNode.insertBefore(newMessageNode, nextMessage);
-  
+
       // Smooth scroll to bottom
       this.scrollToBottom();
     }
@@ -236,7 +241,7 @@ export default class extends Controller {
     } else {
       const userList = Array.from(this.typingUsers);
       let displayText = '';
-      
+
       if (userList.length === 1) {
         displayText = `${userList[0]} is typing`;
       } else if (userList.length === 2) {
@@ -247,7 +252,7 @@ export default class extends Controller {
 
       this.indicatorTarget.querySelector('span').textContent = displayText;
       this.indicatorTarget.style.display = 'block';
-      
+
       // Auto-scroll when typing indicator appears
       this.scrollToBottom();
     }

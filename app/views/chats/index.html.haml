@@ -5,7 +5,7 @@
     .chat-list
       - if @chats.any?
         - @chats.each do |chat|
-          = link_to "javascript:void(0)", class: 'chat-item text-decoration-none', data: { action: "user#chatOpened", value: chat.id } do
+          .chat-item{data: { action: "click->user#chatOpened", value: chat.id }}
             .chat-avatar
               = chat.name.first.upcase
             .chat-info

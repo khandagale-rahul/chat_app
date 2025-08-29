@@ -22,7 +22,7 @@ class UserChannel < ApplicationCable::Channel
           action: "bulk_chats",
           messages: chat.messages.order(id: :desc).first(10).map do |message|
             {
-              sender_id: message.sender_id, text: message.text, created_at: message.created_at
+              sender_id: message.sender_id, text: message.text, created_at: message.created_at, id: message.id
             }
           end
         }

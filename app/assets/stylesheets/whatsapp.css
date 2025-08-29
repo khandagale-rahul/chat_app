@@ -167,6 +167,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 7vh;
 }
 
 .back-button {
@@ -220,10 +224,11 @@
   flex: 1;
   overflow-y: auto;
   padding: 20px;
-  padding-bottom: 100px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-height: 0;
+  height: 84vh;
 }
 
 .messages-container::-webkit-scrollbar {
@@ -375,10 +380,7 @@
   background: var(--whatsapp-bg-panel);
   padding: 16px 20px;
   border-top: 1px solid var(--whatsapp-border);
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  height: 9vh;
 }
 
 .message-input-form {
