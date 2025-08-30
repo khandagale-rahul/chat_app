@@ -85,8 +85,10 @@ export default class extends Controller {
   }
 
   handleBulkReceivedMessages(messages) {
-    const messages_length = messages.length
+    const messagesContainer = document.getElementById("messages");
+    const oldScrollHeight = messagesContainer.scrollHeight;
 
+    const messages_length = messages.length
     messages.forEach((message, index) => {
       const now = new Date();
       const hours = now.getHours();
@@ -98,6 +100,8 @@ export default class extends Controller {
       }
     });
 
+    const newScrollHeight = messagesContainer.scrollHeight;
+    messagesContainer.scrollTop += newScrollHeight - oldScrollHeight;
   }
 
   clearAllMessages() {
