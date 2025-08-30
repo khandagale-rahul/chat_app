@@ -12,6 +12,7 @@ export default class extends Controller {
     this.typingTimer = null;
     this.isTyping = false;
     this.typingUsers = new Set();
+    this.isFirstPull = true;
 
     this.subscription = consumer.subscriptions.create({
       channel: "UserChannel",
@@ -25,6 +26,9 @@ export default class extends Controller {
       received: (data) => {
         if (data.action === 'bulk_chats') {
           this.handleBulkReceivedMessages(data.messages);
+          if (this.isFirstPull) {
+            this.scrollToBottom();
+          }
         }
         // if (data.action === 'start_typing') {
         //   if (!this.typingUsers.has(data.username)) {
@@ -37,14 +41,13 @@ export default class extends Controller {
         // } else if (data.action === 'new_message') {
         //   this.addReceivedMessage(data);
         // }
+
+
       }
     });
 
     // Setup scroll listener for top detection
     this.setupScrollListener();
-
-    // Auto-scroll to bottom on page load
-    // this.scrollToBottom();
   }
 
   disconnect() {
@@ -110,6 +113,7 @@ export default class extends Controller {
   }
 
   chatOpened(event) {
+    this.isFirstPull = true;
     this.clearAllMessages();
     this.topId = null;
     this.chatId = event.currentTarget.getAttribute('data-value')
@@ -228,10 +232,11 @@ export default class extends Controller {
       setTimeout(() => {
         messagesContainer.scrollTo({
           top: messagesContainer.scrollHeight,
-          behavior: 'smooth'
+          behavior: 'instant'
         });
       }, 100);
     }
+    this.isFirstPull = false;
   }
 
   updateTypingIndicator() {
