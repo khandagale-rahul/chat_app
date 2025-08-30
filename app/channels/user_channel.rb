@@ -13,7 +13,7 @@ class UserChannel < ApplicationCable::Channel
   def stop_typing(data = {})
   end
 
-  def get_last_messages(data)
+  def get_previous_messages(data)
     chat = current_user.chats.find_by(id: data["chat_id"])
     messages = chat.messages
     messages = messages.where("id < ?", data["top_id"]) if data["top_id"].present?

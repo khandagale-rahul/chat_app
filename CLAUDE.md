@@ -70,7 +70,7 @@ bin/rails assets:precompile
 
 ### Core Models
 - **User**: Authentication with `has_secure_password`, email normalization
-- **Session**: User session management with IP and user agent tracking  
+- **Session**: User session management with IP and user agent tracking
 - **Chat**: Chat rooms/groups
 - **ChatMember**: Join table for users in chats
 - **Message**: Messages within chats with sender tracking
@@ -109,5 +109,5 @@ bin/rails assets:precompile
 ## Real-time Messaging Flow
 - **Message Creation**: Users send messages via `MessagesController#create` with Turbo form submission
 - **Broadcasting**: `Message` model's `after_commit` callback broadcasts to other chat members via `ActionCable`
-- **Message Loading**: `UserChannel#get_last_messages` handles bulk message retrieval for chat switching
+- **Message Loading**: `UserChannel#get_previous_messages` handles bulk message retrieval for chat switching
 - **Frontend Updates**: `user_controller.js` handles real-time message display and chat UI updates

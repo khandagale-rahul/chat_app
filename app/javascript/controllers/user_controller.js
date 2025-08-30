@@ -35,10 +35,7 @@ export default class extends Controller {
             this.scrollToBottom();
           }
         } else if (data.action === 'new_message') {
-          const time = new Date(data.date_time);
-          const hours = time.getHours();
-          const minutes = time.getMinutes();
-          this.addMessageOnChat(data.text, false, hours, minutes, true)
+          this.addMessageOnChat(data.text, false, this.getChatTime(data.date_time), true)
           this.scrollToBottom();
         } else if (data.action === 'chat_description') {
           this.chatStatusTarget.innerHTML = data.status;
@@ -106,11 +103,8 @@ export default class extends Controller {
 
     const messages_length = messages.length
     messages.forEach((message, index) => {
-      const now = new Date();
-      const hours = now.getHours();
-      const minutes = now.getMinutes();
       const isSent = message.sender_id.toString() == this.idValue;
-      this.addMessageOnChat(message.text, isSent, hours, minutes, false);
+      this.addMessageOnChat(message.text, isSent, this.getChatTime(message.created_at), false);
       if (messages_length == (index + 1)) {
         this.topId = message.id
       }
@@ -118,6 +112,18 @@ export default class extends Controller {
 
     const newScrollHeight = messagesContainer.scrollHeight;
     messagesContainer.scrollTop += newScrollHeight - oldScrollHeight;
+  }
+
+  getChatTime(time) {
+    const now = new Date(time);
+    let hours = now.getHours();
+    const minutes = now.getMinutes();
+    const ampm = hours >= 12 ? 'pm' : 'am';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+
+    return `${hours}:${formattedMinutes} ${ampm}`;
   }
 
   clearAllMessages() {
@@ -158,7 +164,7 @@ export default class extends Controller {
 
   fetchMessages() {
     if (this.subscription) {
-      this.subscription.perform('get_last_messages', { chat_id: this.chatId, top_id: this.topId });
+      this.subscription.perform('get_previous_messages', { chat_id: this.chatId, top_id: this.topId });
       this.topId = null;
     }
   }
@@ -174,10 +180,7 @@ export default class extends Controller {
 
   formSubmitted(event) {
     this.stopTyping();
-    const now = new Date();
-    const hours = now.getHours();
-    const minutes = now.getMinutes();
-    this.addMessageOnChat(this.inputTarget.value, true, hours, minutes, true);
+    this.addMessageOnChat(this.inputTarget.value, true, this.getChatTime(new Date()), true);
 
     // Clear the input after sending
     setTimeout(() => {
@@ -190,7 +193,7 @@ export default class extends Controller {
     this.scrollToBottom();
   }
 
-  addMessageOnChat(text, isSent, hours, minutes, isNewMessage) {
+  addMessageOnChat(text, isSent, time, isNewMessage) {
     // Build the message bubble
     let messageHtml
     if (isSent) {
@@ -201,7 +204,7 @@ export default class extends Controller {
           </div>
           <div class="message-meta">
             <div class="message-time">
-              ${hours}:${minutes}
+              ${time}
             </div>
           </div>
         </div>
@@ -214,7 +217,7 @@ export default class extends Controller {
           </div>
           <div class="message-meta">
             <div class="message-time">
-              ${hours}:${minutes}
+              ${time}
             </div>
           </div>
         </div>
