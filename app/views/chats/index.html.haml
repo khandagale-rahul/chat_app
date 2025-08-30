@@ -5,7 +5,7 @@
     .chat-list
       - if @chats.any?
         - @chats.each do |chat|
-          .chat-item{data: { action: "click->user#chatOpened", value: chat.id }}
+          .chat-item{data: { action: "click->user#chatOpened", chatId: chat.id, chatName: chat.name }}
             .chat-avatar
               = chat.name.first.upcase
             .chat-info
@@ -36,14 +36,13 @@
       %button.back-button.d-block-mobile{data: {action: "click->mobile-navigation#backToChatList"}}
         %i.bi.bi-arrow-left
       .chat-avatar
-        -# = @chat.name.first.upcase
-      -# .chat-info
-      -#   %h1= @chat.name
-      -#   %p.chat-status
-      -#     - member_count = @chat.chat_members.count
-      -#     = pluralize(member_count, 'member')
-      -#     - if @chat.description.present?
-      -#       • #{@chat.description}
+      .chat-info
+        %h1{data: { user_target: 'chatName' }, style: "margin-top: 15px;"}
+        %p.chat-status
+          %div{data: {user_target: 'chatStatus' }}
+          -# - member_count = @chat.chat_members.count
+          -# = pluralize(member_count, 'member')
+            • #{@chat.description}
 
     -# Messages Area
     .messages-container#messages

@@ -7,11 +7,11 @@ class Message < ApplicationRecord
 
   def broadcast_message
     chat_members.where.not(user_id: sender_id).each do |chat_member|
-      ActionCable.server.broadcast(chat_member.user, {
+      UserChannel.broadcast_to(chat_member.user, {
         action: "new_message",
         text: text,
         sender_name: sender.name,
-        time: created_at.strftime("%H:%M")
+        date_time: created_at
       })
     end
   end

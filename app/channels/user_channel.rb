@@ -20,18 +20,38 @@ class UserChannel < ApplicationCable::Channel
     messages = messages.order(id: :desc).limit(20)
 
     if chat
-      UserChannel.broadcast_to(
-        current_user,
-        {
-          action: "bulk_chats",
-          messages: messages.map do |message|
-            {
-              sender_id: message.sender_id, text: message.text, created_at: message.created_at, id: message.id
-            }
-          end
-        }
-      )
+      UserChannel.broadcast_to(current_user, {
+        action: "bulk_chats",
+        messages: messages.map do |message|
+          {
+            sender_id: message.sender_id, text: message.text, created_at: message.created_at, id: message.id
+          }
+        end
+      })
     end
+  end
+
+  def update_last_seen
+    current_user.update(last_seen_at: Time.now)
+  end
+
+  def check_active_status(data)
+    chat = current_user.chats.find_by(id: data["chat_id"])
+    last_seen = chat.users.where.not(id: current_user.id).last.last_seen_at
+    status = if last_seen > (Time.now - 30.seconds)
+      "Online"
+    elsif last_seen.today?
+       "last seen today at #{last_seen.strftime('%I:%M %P')}"
+    elsif last_seen.yesterday?
+      "last seen yesterday? at #{last_seen.strftime('%I:%M %P')}"
+    else
+      "last seen on #{last_seen.strftime('%d/%m/%Y')} at #{last_seen.strftime('%I:%M %P')}"
+    end
+
+    UserChannel.broadcast_to(current_user, {
+      action: "chat_description",
+      status: status
+    })
   end
 
   private

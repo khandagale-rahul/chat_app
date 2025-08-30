@@ -3,7 +3,7 @@ import consumer from "channels/consumer"
 
 // Connects to data-controller="user"
 export default class extends Controller {
-  static targets = ["input", "indicator", "emptyChatPanel", "chatPanel", "formUrl"]
+  static targets = ["input", "indicator", "emptyChatPanel", "chatPanel", "formUrl", "chatName", "chatStatus"]
   static values = { id: String };
 
   connect() {
@@ -19,6 +19,11 @@ export default class extends Controller {
       id: this.idValue
     }, {
       connected: () => {
+        this.updateLastSeen();
+
+        this.interval = setInterval(() => {
+          this.updateLastSeen()
+        }, 30000)
       },
 
       disconnected: () => {},
@@ -29,7 +34,16 @@ export default class extends Controller {
           if (this.isFirstPull) {
             this.scrollToBottom();
           }
+        } else if (data.action === 'new_message') {
+          const time = new Date(data.date_time);
+          const hours = time.getHours();
+          const minutes = time.getMinutes();
+          this.addMessageOnChat(data.text, false, hours, minutes, true)
+          this.scrollToBottom();
+        } else if (data.action === 'chat_description') {
+          this.chatStatusTarget.innerHTML = data.status;
         }
+
         // if (data.action === 'start_typing') {
         //   if (!this.typingUsers.has(data.username)) {
         //     this.typingUsers.add(data.username);
@@ -38,11 +52,7 @@ export default class extends Controller {
         // } else if (data.action === 'stop_typing') {
         //   this.typingUsers.delete(data.username);
         //   this.updateTypingIndicator();
-        // } else if (data.action === 'new_message') {
-        //   this.addReceivedMessage(data);
         // }
-
-
       }
     });
 
@@ -58,6 +68,12 @@ export default class extends Controller {
     const messagesContainer = document.getElementById('messages');
     if (messagesContainer && this.scrollHandler) {
       messagesContainer.removeEventListener('scroll', this.scrollHandler);
+    }
+  }
+
+  updateLastSeen() {
+    if (!document.hidden) {
+      this.subscription.perform('update_last_seen');
     }
   }
 
@@ -120,11 +136,24 @@ export default class extends Controller {
     this.isFirstPull = true;
     this.clearAllMessages();
     this.topId = null;
-    this.chatId = event.currentTarget.getAttribute('data-value')
+    this.chatId = event.currentTarget.getAttribute('data-chatId')
+    this.chatNameTarget.innerHTML = event.currentTarget.getAttribute('data-chatName');
     this.fetchMessages();
     this.formUrlTarget.action = `${window.location.origin}/chats/${this.chatId}/messages`
     this.chatPanelTarget.style.display = 'block';
     this.emptyChatPanelTarget.style.display = 'none';
+
+    this.checkActiveStatus();
+
+    this.interval = setInterval(() => {
+      this.checkActiveStatus()
+    }, 30000)
+  }
+
+  checkActiveStatus() {
+    if (this.subscription) {
+      this.subscription.perform('check_active_status', { chat_id: this.chatId });
+    }
   }
 
   fetchMessages() {
@@ -157,6 +186,8 @@ export default class extends Controller {
         this.inputTarget.style.height = 'auto';
       }
     }, 100);
+
+    this.scrollToBottom();
   }
 
   addMessageOnChat(text, isSent, hours, minutes, isNewMessage) {
@@ -203,9 +234,6 @@ export default class extends Controller {
       const prevMessage = document.getElementById('prev_message');
       prevMessage.parentNode.insertBefore(newMessageNode, prevMessage.nextSibling);
     }
-
-    // Smooth scroll to bottom after DOM updates
-    // this.scrollToBottom();
   }
 
   handleEnter(event) {
