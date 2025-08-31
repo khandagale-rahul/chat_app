@@ -34,7 +34,7 @@ export default class extends Controller {
           if (this.isFirstPull) {
             this.scrollToBottom();
           }
-        } else if (data.action === 'new_message') {
+        } else if (data.action === 'new_message' && this.chatId && data.message.chat_id.toString() === this.chatId.toString()) {
           this.addMessageOnChat(data.message.text, false, this.getChatTime(data.message.created_at), true)
           this.scrollToBottom();
         } else if (data.action === 'chat_description') {

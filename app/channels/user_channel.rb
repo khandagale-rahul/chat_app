@@ -34,7 +34,10 @@ class UserChannel < ApplicationCable::Channel
   def check_active_status(data)
     chat = current_user.chats.find_by(id: data["chat_id"])
     last_seen = chat.users.where.not(id: current_user.id).last.last_seen_at
-    status = if last_seen > (Time.now - 30.seconds)
+
+    status = if last_seen.nil?
+      "Offline"
+    elsif last_seen > (Time.now - 30.seconds)
       "Online"
     elsif last_seen.today?
        "last seen today at #{last_seen.strftime('%I:%M %P')}"
