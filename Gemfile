@@ -46,6 +46,9 @@ gem "thruster", require: false
 
 gem "haml-rails"
 
+# JSON serializer
+gem "alba"
+
 group :development, :test do
   gem "awesome_print"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem

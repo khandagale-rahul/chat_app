@@ -1,4 +1,4 @@
-.whatsapp-container{data: {controller: "mobile-navigation user", user_id_value: current_user.id }}
+.whatsapp-container{data: {controller: "mobile-navigation user chat", user_id_value: current_user.id, chat_user_id_value: current_user.id }}
   .chat-list-panel.active{data: {mobile_navigation_target: "chatList"}}
     .chat-list-header
       %h1 Chats
@@ -31,7 +31,6 @@
       %p{style: 'color: var(--whatsapp-text-light); font-size: 0.9rem;'}
         Select a chat to start messaging
   .chat-panel.active{data: {mobile_navigation_target: "chatPanel", user_target: "chatPanel"}, style: 'display: none;'}
-    -# Chat Header
     .chat-header
       %button.back-button.d-block-mobile{data: {action: "click->mobile-navigation#backToChatList"}}
         %i.bi.bi-arrow-left
@@ -40,11 +39,7 @@
         %h1{data: { user_target: 'chatName' }, style: "margin-top: 15px;"}
         %p.chat-status
           %div{data: {user_target: 'chatStatus' }}
-          -# - member_count = @chat.chat_members.count
-          -# = pluralize(member_count, 'member')
-            • #{@chat.description}
 
-    -# Messages Area
     .messages-container#messages
       #prev_message
       #next_message

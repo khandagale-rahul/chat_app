@@ -1,33 +1,34 @@
 class ChatChannel < ApplicationCable::Channel
   def subscribed
-    @chat = Chat.find(params[:chat_id])
-    @other_chat_members = @chat.chat_members.where.not(user_id: current_user.id)
-    stream_from "user_#{current_user.id}_chat_#{@chat.id}"
+    stream_for current_user
   end
 
   def unsubscribed
-    stop_typing
   end
 
-  def start_typing(data)
-    @other_chat_members.each do |chat_member|
-      ActionCable.server.broadcast("user_#{chat_member.user_id}_chat_#{@chat.id}", {
-        action: "start_typing",
-        user_id: current_user.id,
-        username: current_user.email_address
-      })
-    end
+  def mark_all_chats_received
+    current_user.received_messages.update_all(received_at: true)
   end
 
-  def stop_typing(data = {})
-    @other_chat_members.each do |chat_member|
-      ActionCable.server.broadcast("user_#{chat_member.user_id}_chat_#{@chat.id}", {
-        action: "stop_typing",
-        user_id: current_user.id,
-        username: current_user.email_address
-      })
-    end
-  end
+  # def start_typing(data)
+  #   @other_chat_members.each do |chat_member|
+  #     ActionCable.server.broadcast("user_#{chat_member.user_id}_chat_#{@chat.id}", {
+  #       action: "start_typing",
+  #       user_id: current_user.id,
+  #       username: current_user.email_address
+  #     })
+  #   end
+  # end
+
+  # def stop_typing(data = {})
+  #   @other_chat_members.each do |chat_member|
+  #     ActionCable.server.broadcast("user_#{chat_member.user_id}_chat_#{@chat.id}", {
+  #       action: "stop_typing",
+  #       user_id: current_user.id,
+  #       username: current_user.email_address
+  #     })
+  #   end
+  # end
 
   private
 

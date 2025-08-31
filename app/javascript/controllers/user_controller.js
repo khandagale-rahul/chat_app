@@ -35,7 +35,7 @@ export default class extends Controller {
             this.scrollToBottom();
           }
         } else if (data.action === 'new_message') {
-          this.addMessageOnChat(data.text, false, this.getChatTime(data.date_time), true)
+          this.addMessageOnChat(data.message.text, false, this.getChatTime(data.message.created_at), true)
           this.scrollToBottom();
         } else if (data.action === 'chat_description') {
           this.chatStatusTarget.innerHTML = data.status;

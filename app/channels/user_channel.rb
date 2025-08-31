@@ -22,11 +22,7 @@ class UserChannel < ApplicationCable::Channel
     if chat
       UserChannel.broadcast_to(current_user, {
         action: "bulk_chats",
-        messages: messages.map do |message|
-          {
-            sender_id: message.sender_id, text: message.text, created_at: message.created_at, id: message.id
-          }
-        end
+        messages: MessageSerializer.new(messages).serializable_hash
       })
     end
   end
