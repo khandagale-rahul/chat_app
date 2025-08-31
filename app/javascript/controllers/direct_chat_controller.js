@@ -3,7 +3,7 @@ import consumer from "channels/consumer"
 
 // Connects to data-controller="chat"
 export default class extends Controller {
-  // static targets = ["input", "indicator"]
+  static targets = ["panel"]
   static values = { userId: String }
 
   connect() {

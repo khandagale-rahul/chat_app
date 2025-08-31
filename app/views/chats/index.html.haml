@@ -10,7 +10,7 @@
               = chat.name.first.upcase
             .chat-info
               %h3.chat-name= chat.name
-              %p.chat-preview= chat.description || "No description"
+              %p.chat-preview= chat.description
             .chat-time
               = chat.created_at.strftime("%m/%d")
       - else
@@ -21,38 +21,6 @@
           = link_to 'Create Your First Chat', new_chat_path, class: 'btn mt-3', style: 'background: var(--whatsapp-accent); color: white; border-radius: 20px; padding: 10px 20px;'
 
   .chat-panel{data: {mobile_navigation_target: "emptyChatPanel", user_target: "emptyChatPanel"}}
-    .d-flex.flex-column.align-items-center.justify-content-center.h-100.text-center.p-4{style: 'background: var(--whatsapp-bg-chat);'}
-      .mb-4
-        %i.bi.bi-whatsapp.display-1{style: 'color: var(--whatsapp-accent);'}
-      %h2{style: 'color: var(--whatsapp-text-primary);'} WhatsApp Web
-      %p.mb-4{style: 'color: var(--whatsapp-text-secondary); max-width: 400px;'}
-        Send and receive messages without keeping your phone online.
-        Use WhatsApp on up to 4 linked devices and 1 phone at the same time.
-      %p{style: 'color: var(--whatsapp-text-light); font-size: 0.9rem;'}
-        Select a chat to start messaging
+    = render 'empty_chat'
   .chat-panel.active{data: {mobile_navigation_target: "chatPanel", user_target: "chatPanel"}, style: 'display: none;'}
-    .chat-header
-      %button.back-button.d-block-mobile{data: {action: "click->mobile-navigation#backToChatList"}}
-        %i.bi.bi-arrow-left
-      .chat-avatar
-      .chat-info
-        %h1{data: { user_target: 'chatName' }, style: "margin-top: 15px;"}
-        %p.chat-status
-          %div{data: {user_target: 'chatStatus' }}
-
-    .messages-container#messages
-      #prev_message
-      #next_message
-      -# Typing Indicator
-      %div.typing-indicator{data: {user_target: "indicator"}, style: 'display: none;'}
-        %span Someone is typing
-        .typing-dots
-          %span
-          %span
-          %span
-    -# Message Input
-    .message-input-container
-      = form_with url: nil, scope: :message, method: :post, local: true, class: 'message-input-form', data: {action: "submit->user#formSubmitted", user_target: "formUrl"} do |f|
-        = f.text_area :text, class: 'message-input', placeholder: 'Type a message...', required: true, rows: 1, data: {user_target: "input", action: "input->user#inputChanged keydown->user#handleEnter"}
-        %button.send-button{type: 'submit'}
-          %i.bi.bi-send-fill
+    = render 'direct_chat'

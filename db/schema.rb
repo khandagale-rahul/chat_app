@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_08_30_163618) do
+ActiveRecord::Schema[8.0].define(version: 2025_08_31_153708) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,8 +29,10 @@ ActiveRecord::Schema[8.0].define(version: 2025_08_30_163618) do
     t.string "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "type"
     t.index ["created_at"], name: "index_chats_on_created_at"
     t.index ["name"], name: "index_chats_on_name"
+    t.index ["type"], name: "index_chats_on_type"
   end
 
   create_table "message_reactions", force: :cascade do |t|
