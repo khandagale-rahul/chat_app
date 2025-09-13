@@ -14,25 +14,26 @@ RUN apt-get update -qq && \
     && rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
 # Set working directory
-WORKDIR /app
+WORKDIR /chat_app
 
 # Install gems
 COPY Gemfile Gemfile.lock ./
 RUN bundle install
 
 # Install node modules
-COPY package.json package-lock.json* ./
-RUN npm install
+# COPY package.json package-lock.json* ./
+# RUN npm install
 
 # Copy application code
 COPY . .
 
 # Build CSS assets for development
-RUN npm run build:css
+# RUN npm run build:css
 
 # Expose port
 EXPOSE 3000
 
 # Use Rails built-in entrypoint for database preparation
 ENTRYPOINT ["bin/docker-entrypoint"]
+
 CMD ["bin/rails", "server", "-b", "0.0.0.0"]

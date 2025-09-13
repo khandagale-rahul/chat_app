@@ -41,10 +41,9 @@ services:
       DATABASE_PORT: 5432
       RAILS_ENV: development
     volumes:
-      - .:/app
+      - .:/chat_app
       - bundle_cache:/usr/local/bundle
-      - node_modules_cache:/app/node_modules
-      - /app/app/assets/builds
+      - /chat_app/app/assets/builds
     depends_on:
       postgres:
         condition: service_healthy
