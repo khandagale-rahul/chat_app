@@ -1,24 +1,25 @@
-.whatsapp-container{data: {controller: "mobile-navigation user chat", user_id_value: current_user.id, chat_user_id_value: current_user.id }}
+.chat-container{data: {controller: "mobile-navigation user chat", user_id_value: current_user.id, chat_user_id_value: current_user.id }}
   .chat-list-panel.active{data: {mobile_navigation_target: "chatList"}}
     .chat-list-header
       %h1 Chats
     .chat-list
       - if @chats.any?
         - @chats.each do |chat|
-          .chat-item{data: { action: "click->user#chatOpened", chatId: chat.id, chatName: chat.name }}
+          - chat_name = chat.display_name_for(current_user)
+          .chat-item{data: { action: "click->user#chatOpened", chatId: chat.id, chatName: chat_name }}
             .chat-avatar
               = chat.name.first.upcase
             .chat-info
-              %h3.chat-name= chat.name
+              %h3.chat-name= chat_name
               %p.chat-preview= chat.description
             .chat-time
               = chat.created_at.strftime("%m/%d")
       - else
         .d-flex.flex-column.align-items-center.justify-content-center.h-100.text-center.p-4
-          %i.bi.bi-chat-dots.display-1{style: 'color: var(--whatsapp-text-light);'}
-          %h3{style: 'color: var(--whatsapp-text-secondary);'} No chats yet
-          %p{style: 'color: var(--whatsapp-text-light);'} Start a conversation by creating a new chat
-          = link_to 'Create Your First Chat', new_chat_path, class: 'btn mt-3', style: 'background: var(--whatsapp-accent); color: white; border-radius: 20px; padding: 10px 20px;'
+          %i.bi.bi-chat-dots.display-1{style: 'color: var(--chat-text-light);'}
+          %h3{style: 'color: var(--chat-text-secondary);'} No chats yet
+          %p{style: 'color: var(--chat-text-light);'} Start a conversation by creating a new chat
+          = link_to 'Create Your First Chat', new_chat_path, class: 'btn mt-3', style: 'background: var(--chat-accent); color: white; border-radius: 20px; padding: 10px 20px;'
 
   .chat-panel{data: {mobile_navigation_target: "emptyChatPanel", user_target: "emptyChatPanel"}}
     = render 'empty_chat'

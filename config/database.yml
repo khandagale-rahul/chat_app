@@ -8,8 +8,10 @@ default: &default
   adapter: postgresql
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-  username: admin
-  password: admin
+  username: <%= ENV.fetch("DATABASE_USERNAME") { "admin" } %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD") { "admin" } %>
+  host: <%= ENV.fetch("DATABASE_HOST") { "localhost" } %>
+  port: <%= ENV.fetch("DATABASE_PORT") { "5432" } %>
 
 sqlite: &sqlite
   adapter: sqlite3
@@ -17,7 +19,7 @@ sqlite: &sqlite
   timeout: 5000
 
 development:
-  primary: 
+  primary:
     <<: *default
     database: chat_app_development
   cache:

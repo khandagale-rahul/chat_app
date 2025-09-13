@@ -1,10 +1,10 @@
-.whatsapp-container{data: {controller: "chat mobile-navigation", chat_id_value: @chat.id, mobile_navigation_chat_list_value: ".chat-list-panel", mobile_navigation_chat_panel_value: ".chat-panel"}}
+.chat-container{data: {controller: "chat mobile-navigation", chat_id_value: @chat.id, mobile_navigation_chat_list_value: ".chat-list-panel", mobile_navigation_chat_panel_value: ".chat-panel"}}
   -# Chat List Panel (Left Side)
   .chat-list-panel{data: {mobile_navigation_target: "chatList"}}
     .chat-list-header
       %h1 Chats
       .d-flex.justify-content-end.gap-2.mt-2
-        = link_to new_chat_path, class: 'btn btn-sm', style: 'background: var(--whatsapp-accent); color: white; border-radius: 20px;', title: 'New Chat' do
+        = link_to new_chat_path, class: 'btn btn-sm', style: 'background: var(--chat-accent); color: white; border-radius: 20px;', title: 'New Chat' do
           %i.bi.bi-plus-lg
           New Chat
 
@@ -43,7 +43,7 @@
               - else
                 = chat.created_at.strftime("%m/%d")
 
-  -# Chat Panel (Right Side)  
+  -# Chat Panel (Right Side)
   .chat-panel.active{data: {mobile_navigation_target: "chatPanel"}}
     -# Chat Header
     .chat-header
@@ -68,7 +68,7 @@
         %span Someone is typing
         .typing-dots
           %span
-          %span  
+          %span
           %span
 
     -# Message Input

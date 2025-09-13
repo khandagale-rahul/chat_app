@@ -1,14 +1,13 @@
 /* Bootstrap CSS will be loaded via CDN in layout */
 
-/* Import WhatsApp-style components - using CSS instead of SCSS */
-@import "whatsapp";
+@import url("chat_app.css");
 
 /* Test styles to verify CSS is loading */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
-.test-whatsapp {
+.test-chat {
   background: #075e54 !important;
   color: white !important;
 }

@@ -41,15 +41,15 @@ export default class extends Controller {
           this.chatStatusTarget.innerHTML = data.status;
         }
 
-        // if (data.action === 'start_typing') {
-        //   if (!this.typingUsers.has(data.username)) {
-        //     this.typingUsers.add(data.username);
-        //     this.updateTypingIndicator();
-        //   }
-        // } else if (data.action === 'stop_typing') {
-        //   this.typingUsers.delete(data.username);
-        //   this.updateTypingIndicator();
-        // }
+        if (data.action === 'start_typing') {
+          if (!this.typingUsers.has(data.username)) {
+            this.typingUsers.add(data.username);
+            this.updateTypingIndicator();
+          }
+        } else if (data.action === 'stop_typing') {
+          this.typingUsers.delete(data.username);
+          this.updateTypingIndicator();
+        }
       }
     });
 

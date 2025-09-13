@@ -1,32 +1,29 @@
-/* WhatsApp Web-like Chat Styles */
-
-/* WhatsApp Color Palette */
 :root {
-  --whatsapp-primary: #075e54;
-  --whatsapp-accent: #25d366;
-  --whatsapp-light-green: #dcf8c6;
-  --whatsapp-bg-chat: #e5ddd5;
-  --whatsapp-bg-panel: #f0f2f5;
-  --whatsapp-border: #d1d7db;
-  --whatsapp-text-primary: #111b21;
-  --whatsapp-text-secondary: #667781;
-  --whatsapp-text-light: #8696a0;
-  --whatsapp-bubble-out: #d9fdd3;
-  --whatsapp-bubble-in: #ffffff;
-  --whatsapp-hover: rgba(11, 20, 26, 0.05);
-  --whatsapp-shadow: rgba(0, 0, 0, 0.15);
+  --chat-primary: #075e54;
+  --chat-accent: #25d366;
+  --chat-light-green: #dcf8c6;
+  --chat-bg-chat: #e5ddd5;
+  --chat-bg-panel: #f0f2f5;
+  --chat-border: #d1d7db;
+  --chat-text-primary: #111b21;
+  --chat-text-secondary: #667781;
+  --chat-text-light: #8696a0;
+  --chat-bubble-out: #d9fdd3;
+  --chat-bubble-in: #ffffff;
+  --chat-hover: rgba(11, 20, 26, 0.05);
+  --chat-shadow: rgba(0, 0, 0, 0.15);
 }
 
 /* Base Layout */
-.whatsapp-container {
+.chat-container {
   height: 100vh;
   display: flex;
-  background-color: var(--whatsapp-bg-panel);
+  background-color: var(--chat-bg-panel);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 @media (max-width: 768px) {
-  .whatsapp-container {
+  .chat-container {
     height: calc(100vh - 56px); /* Account for mobile browser UI */
   }
 }
@@ -37,7 +34,7 @@
   min-width: 300px;
   max-width: 400px;
   background: white;
-  border-right: 1px solid var(--whatsapp-border);
+  border-right: 1px solid var(--chat-border);
   display: flex;
   flex-direction: column;
 }
@@ -61,7 +58,7 @@
   flex-direction: column;
   height: 100vh;
   position: relative;
-  background: var(--whatsapp-bg-chat);
+  background: var(--chat-bg-chat);
   background-image: url("data:image/svg+xml,%3csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3e%3cdefs%3e%3cpattern id='a' patternUnits='userSpaceOnUse' width='20' height='20' patternTransform='scale(1) rotate(0)'%3e%3crect x='0' y='0' width='100%25' height='100%25' fill='%23e5ddd5'/%3e%3cpath d='M10 0v20M0 10h20' stroke-width='0.5' stroke='%23ffffff' opacity='0.1'/%3e%3c/pattern%3e%3c/defs%3e%3crect width='100%25' height='100%25' fill='url(%23a)'/%3e%3c/svg%3e");
 }
 
@@ -78,15 +75,15 @@
 
 /* Chat List Header */
 .chat-list-header {
-  background: var(--whatsapp-bg-panel);
+  background: var(--chat-bg-panel);
   padding: 16px;
-  border-bottom: 1px solid var(--whatsapp-border);
+  border-bottom: 1px solid var(--chat-border);
 }
 
 .chat-list-header h1 {
   margin: 0;
   font-size: 1.5rem;
-  color: var(--whatsapp-text-primary);
+  color: var(--chat-text-primary);
   font-weight: 400;
 }
 
@@ -107,18 +104,18 @@
 }
 
 .chat-item:hover {
-  background-color: var(--whatsapp-hover);
+  background-color: var(--chat-hover);
 }
 
 .chat-item.active {
-  background-color: var(--whatsapp-hover);
+  background-color: var(--chat-hover);
 }
 
 .chat-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--whatsapp-accent);
+  background: var(--chat-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,7 +132,7 @@
 
 .chat-name {
   font-size: 1rem;
-  color: var(--whatsapp-text-primary);
+  color: var(--chat-text-primary);
   margin: 0 0 4px 0;
   font-weight: 400;
   white-space: nowrap;
@@ -145,7 +142,7 @@
 
 .chat-preview {
   font-size: 0.875rem;
-  color: var(--whatsapp-text-secondary);
+  color: var(--chat-text-secondary);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -154,16 +151,16 @@
 
 .chat-time {
   font-size: 0.75rem;
-  color: var(--whatsapp-text-light);
+  color: var(--chat-text-light);
   align-self: flex-start;
   margin-top: 2px;
 }
 
 /* Chat Header */
 .chat-header {
-  background: var(--whatsapp-bg-panel);
+  background: var(--chat-bg-panel);
   padding: 16px 20px;
-  border-bottom: 1px solid var(--whatsapp-border);
+  border-bottom: 1px solid var(--chat-border);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -177,7 +174,7 @@
   display: none;
   background: none;
   border: none;
-  color: var(--whatsapp-text-secondary);
+  color: var(--chat-text-secondary);
   font-size: 1.5rem;
   cursor: pointer;
   padding: 4px;
@@ -193,7 +190,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--whatsapp-accent);
+  background: var(--chat-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,13 +206,13 @@
 .chat-header h1 {
   margin: 0;
   font-size: 1.1rem;
-  color: var(--whatsapp-text-primary);
+  color: var(--chat-text-primary);
   font-weight: 400;
 }
 
 .chat-status {
   font-size: 0.875rem;
-  color: var(--whatsapp-text-secondary);
+  color: var(--chat-text-secondary);
   margin: 0;
 }
 
@@ -256,7 +253,7 @@
 }
 
 .message-bubble.sent .message-content {
-  background: var(--whatsapp-bubble-out);
+  background: var(--chat-bubble-out);
   border-radius: 18px 18px 4px 18px;
   padding: 8px 12px;
   position: relative;
@@ -270,7 +267,7 @@
   width: 0;
   height: 0;
   border: 8px solid transparent;
-  border-bottom-color: var(--whatsapp-bubble-out);
+  border-bottom-color: var(--chat-bubble-out);
   border-right: 0;
   border-bottom-right-radius: 4px;
   margin-bottom: -1px;
@@ -281,7 +278,7 @@
 }
 
 .message-bubble.received .message-content {
-  background: var(--whatsapp-bubble-in);
+  background: var(--chat-bubble-in);
   border-radius: 18px 18px 18px 4px;
   padding: 8px 12px;
   position: relative;
@@ -296,14 +293,14 @@
   width: 0;
   height: 0;
   border: 8px solid transparent;
-  border-bottom-color: var(--whatsapp-bubble-in);
+  border-bottom-color: var(--chat-bubble-in);
   border-left: 0;
   border-bottom-left-radius: 4px;
   margin-bottom: -1px;
 }
 
 .message-text {
-  color: var(--whatsapp-text-primary);
+  color: var(--chat-text-primary);
   margin: 0 0 4px 0;
   word-wrap: break-word;
   line-height: 1.4;
@@ -319,26 +316,26 @@
 
 .message-time {
   font-size: 0.75rem;
-  color: var(--whatsapp-text-light);
+  color: var(--chat-text-light);
 }
 
 .message-status {
   width: 16px;
   height: 16px;
-  color: var(--whatsapp-text-light);
+  color: var(--chat-text-light);
 }
 
 .message-status.delivered {
-  color: var(--whatsapp-text-secondary);
+  color: var(--chat-text-secondary);
 }
 
 .message-status.read {
-  color: var(--whatsapp-accent);
+  color: var(--chat-accent);
 }
 
 .sender-name {
   font-size: 0.8rem;
-  color: var(--whatsapp-accent);
+  color: var(--chat-accent);
   margin-bottom: 4px;
   font-weight: 500;
 }
@@ -346,7 +343,7 @@
 /* Typing Indicator */
 .typing-indicator {
   padding: 12px 20px;
-  color: var(--whatsapp-text-secondary);
+  color: var(--chat-text-secondary);
   font-size: 0.875rem;
   font-style: italic;
   background: rgba(255, 255, 255, 0.8);
@@ -363,7 +360,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--whatsapp-text-secondary);
+  background: var(--chat-text-secondary);
   animation: typingDots 1.4s infinite;
 }
 
@@ -377,9 +374,9 @@
 
 /* Message Input Area */
 .message-input-container {
-  background: var(--whatsapp-bg-panel);
+  background: var(--chat-bg-panel);
   padding: 16px 20px;
-  border-top: 1px solid var(--whatsapp-border);
+  border-top: 1px solid var(--chat-border);
   height: 9vh;
 }
 
@@ -404,11 +401,11 @@
 }
 
 .message-input::placeholder {
-  color: var(--whatsapp-text-light);
+  color: var(--chat-text-light);
 }
 
 .send-button {
-  background: var(--whatsapp-accent);
+  background: var(--chat-accent);
   border: none;
   border-radius: 50%;
   width: 48px;
@@ -426,7 +423,7 @@
 }
 
 .send-button:disabled {
-  background: var(--whatsapp-text-light);
+  background: var(--chat-text-light);
   cursor: not-allowed;
 }
 

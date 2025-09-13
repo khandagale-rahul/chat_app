@@ -1,10 +1,16 @@
 class UserChannel < ApplicationCable::Channel
   def subscribed
     stream_for current_user
+
+    mark_all_chats_received
   end
 
   def unsubscribed
     stop_typing
+  end
+
+  def mark_all_chats_received
+    # current_user.received_messages.
   end
 
   def start_typing(data)

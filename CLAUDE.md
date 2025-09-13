@@ -5,11 +5,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Technology Stack
 
 - **Framework**: Ruby on Rails 8.0.2
+- **Ruby Version**: 3.4.3 (required)
 - **Database**: PostgreSQL (development) / SQLite3 (for solid cache, queue, cable)
 - **Frontend**: Stimulus + Turbo (Hotwire stack)
 - **CSS**: Bootstrap with Sass preprocessing
 - **View Templates**: HAML
 - **Authentication**: Session-based with `has_secure_password`
+- **JSON Serialization**: Alba serializer
 - **Deployment**: Kamal with Docker
 
 ## Common Commands
@@ -38,10 +40,13 @@ bin/rails db:reset
 
 ### Testing
 ```bash
-# Run all tests except system tests
+# Run all tests
 bin/rails test
 
-# Run system tests with browser
+# Run specific test file
+bin/rails test test/models/user_test.rb
+
+# Run system tests (requires Chrome/ChromeDriver)
 bin/rails test:system
 ```
 
@@ -66,14 +71,28 @@ yarn watch:css
 bin/rails assets:precompile
 ```
 
+### Docker Development
+```bash
+# Build and start services
+docker-compose up --build
+
+# Start services (after first build)
+docker-compose up
+
+# Run commands in container
+docker-compose exec web bin/rails console
+docker-compose exec web bin/rails db:migrate
+```
+
 ## Architecture
 
 ### Core Models
-- **User**: Authentication with `has_secure_password`, email normalization
+- **User**: Authentication with `has_secure_password`, email normalization, last seen tracking
 - **Session**: User session management with IP and user agent tracking
-- **Chat**: Chat rooms/groups
-- **ChatMember**: Join table for users in chats
-- **Message**: Messages within chats with sender tracking
+- **Chat**: Base class with STI for DirectChat and GroupChat types
+- **ChatMember**: Join table for users in chats with membership tracking
+- **Message**: Messages within chats with sender tracking and reactions
+- **MessageReaction**: Emoji reactions to messages with user tracking
 
 ### Authentication System
 - Session-based authentication via `Authentication` concern in `app/controllers/concerns/authentication.rb`
@@ -88,8 +107,10 @@ bin/rails assets:precompile
 - **Import maps** for JavaScript module management
 
 ### Database Configuration
-- Multiple databases: primary (app data), cache (Solid Cache), queue (Solid Queue), cable (Solid Cable)
-- Uses Rails 8's new Solid stack for caching, background jobs, and WebSocket connections
+- **Multiple databases**: Primary (PostgreSQL for app data), cache/queue/cable (SQLite3 for Solid stack)
+- **Development**: PostgreSQL for primary DB with username/password: admin/admin
+- **Solid Stack**: Uses Rails 8's Solid Cache, Queue, and Cable with separate SQLite databases
+- **Database locations**: cache/queue/cable databases stored in `storage/` directory
 
 ### Real-time Features
 - **ActionCable WebSockets** for real-time messaging via `ChatChannel` and `UserChannel`
@@ -111,3 +132,18 @@ bin/rails assets:precompile
 - **Broadcasting**: `Message` model's `after_commit` callback broadcasts to other chat members via `ActionCable`
 - **Message Loading**: `UserChannel#get_previous_messages` handles bulk message retrieval for chat switching
 - **Frontend Updates**: `user_controller.js` handles real-time message display and chat UI updates
+
+## Key File Locations
+- **Authentication logic**: `app/controllers/concerns/authentication.rb`
+- **Real-time channels**: `app/channels/chat_channel.rb`, `app/channels/user_channel.rb`
+- **Frontend controllers**: `app/javascript/controllers/user_controller.js`
+- **Serializers**: `app/serializers/message_serializer.rb`, `app/serializers/message_reaction_serializer.rb`
+- **Routes**: Nested resources `/chats/:chat_id/messages` for message operations
+- **Database migrations**: Separate migration paths for each database in `db/`
+
+## Troubleshooting
+- **Ruby version**: Requires Ruby 3.4.3 exactly
+- **Database setup**: Run `bin/rails db:setup` for initial setup, includes all four databases
+- **ActionCable**: Mounted at `/cable` endpoint, requires WebSocket support
+- **CSS issues**: Run `yarn build:css` if styles aren't loading
+- **Docker**: Use `docker-compose up --build` for clean container builds

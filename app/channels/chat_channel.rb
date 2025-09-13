@@ -6,10 +6,6 @@ class ChatChannel < ApplicationCable::Channel
   def unsubscribed
   end
 
-  def mark_all_chats_received
-    current_user.received_messages.update_all(received_at: true)
-  end
-
   # def start_typing(data)
   #   @other_chat_members.each do |chat_member|
   #     ActionCable.server.broadcast("user_#{chat_member.user_id}_chat_#{@chat.id}", {
