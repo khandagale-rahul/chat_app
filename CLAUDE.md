@@ -18,12 +18,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Development Server
 ```bash
-# Start the development server with CSS watching
+# Start the development server with CSS watching (recommended)
 bin/dev
 
 # Or start components separately
 bin/rails server
 yarn watch:css
+
+# Development server runs on port 3000 by default
+# Set PORT environment variable to change: PORT=4000 bin/dev
 ```
 
 ### Database
@@ -111,6 +114,8 @@ docker-compose exec web bin/rails db:migrate
 - **Development**: PostgreSQL for primary DB with username/password: admin/admin
 - **Solid Stack**: Uses Rails 8's Solid Cache, Queue, and Cable with separate SQLite databases
 - **Database locations**: cache/queue/cable databases stored in `storage/` directory
+- **Test environment**: Uses PostgreSQL for primary database only
+- **Production**: SQLite3 for all databases (cache/queue/cable in `storage/` directory)
 
 ### Real-time Features
 - **ActionCable WebSockets** for real-time messaging via `ChatChannel` and `UserChannel`
@@ -147,3 +152,5 @@ docker-compose exec web bin/rails db:migrate
 - **ActionCable**: Mounted at `/cable` endpoint, requires WebSocket support
 - **CSS issues**: Run `yarn build:css` if styles aren't loading
 - **Docker**: Use `docker-compose up --build` for clean container builds
+- **Development server**: Uses Foreman to run multiple processes (web server + CSS watcher)
+- **Cache configuration**: Uses `:memory_store` in development, check `config/environments/development.rb`

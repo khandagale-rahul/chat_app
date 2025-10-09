@@ -342,12 +342,11 @@
 
 /* Typing Indicator */
 .typing-indicator {
-  padding: 12px 20px;
+  padding: 12px 5px;
   color: var(--chat-text-secondary);
   font-size: 0.875rem;
   font-style: italic;
-  background: rgba(255, 255, 255, 0.8);
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
 }
 
 .typing-dots {

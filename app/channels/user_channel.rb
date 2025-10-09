@@ -14,9 +14,15 @@ class UserChannel < ApplicationCable::Channel
   end
 
   def start_typing(data)
-  end
-
-  def stop_typing(data = {})
+    chat = Chat.find_by(id: data["chat_id"])
+    return unless chat
+    chat.chat_members.where.not(user_id: current_user.id).each do |chat_member|
+      UserChannel.broadcast_to(chat_member.user, {
+        action: "start_typing",
+        chat_id: chat.id,
+        username: current_user.email_address
+      })
+    end
   end
 
   def get_previous_messages(data)

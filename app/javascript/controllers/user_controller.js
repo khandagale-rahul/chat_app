@@ -10,7 +10,6 @@ export default class extends Controller {
     this.chatId = null;
     this.topId = null;
     this.typingTimer = null;
-    this.isTyping = false;
     this.typingUsers = new Set();
     this.isFirstPull = true;
 
@@ -42,13 +41,7 @@ export default class extends Controller {
         }
 
         if (data.action === 'start_typing') {
-          if (!this.typingUsers.has(data.username)) {
-            this.typingUsers.add(data.username);
-            this.updateTypingIndicator();
-          }
-        } else if (data.action === 'stop_typing') {
-          this.typingUsers.delete(data.username);
-          this.updateTypingIndicator();
+          this.handleStartTypingResponse(data);
         }
       }
     });
@@ -71,6 +64,19 @@ export default class extends Controller {
   updateLastSeen() {
     if (!document.hidden) {
       this.subscription.perform('update_last_seen');
+    }
+  }
+
+  handleStartTypingResponse(data) {
+    if (!this.typingUsers.has(data.username) && data.chat_id == this.chatId) {
+      this.typingUsers.add(data.username);
+      this.updateTypingIndicator();
+
+      clearTimeout(this.typingTimer);
+      this.typingTimer = setTimeout(() => {
+        this.typingUsers.delete(data.username);
+        this.updateTypingIndicator();
+      }, 1500);
     }
   }
 
@@ -171,18 +177,11 @@ export default class extends Controller {
 
   inputChanged() {
     this.startTyping();
-
-    clearTimeout(this.typingTimer);
-    this.typingTimer = setTimeout(() => {
-      this.stopTyping();
-    }, 1500);
   }
 
   formSubmitted(event) {
-    this.stopTyping();
     this.addMessageOnChat(this.inputTarget.value, true, this.getChatTime(new Date()), true);
 
-    // Clear the input after sending
     setTimeout(() => {
       if (this.inputTarget) {
         this.inputTarget.value = '';
@@ -247,16 +246,8 @@ export default class extends Controller {
   }
 
   startTyping() {
-    if (!this.isTyping && this.subscription) {
-      this.isTyping = true;
-      this.subscription.perform('start_typing');
-    }
-  }
-
-  stopTyping() {
-    if (this.isTyping && this.subscription) {
-      this.isTyping = false;
-      this.subscription.perform('stop_typing');
+    if (this.subscription) {
+      this.subscription.perform('start_typing', this.chatId ? { chat_id: this.chatId } : {});
     }
   }
 
