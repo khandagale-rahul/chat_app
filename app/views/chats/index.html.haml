@@ -20,8 +20,15 @@
           %h3{style: 'color: var(--chat-text-secondary);'} No chats yet
           %p{style: 'color: var(--chat-text-light);'} Start a conversation by creating a new chat
           = link_to 'Create Your First Chat', new_chat_path, class: 'btn mt-3', style: 'background: var(--chat-accent); color: white; border-radius: 20px; padding: 10px 20px;'
-
-  .chat-panel{data: {mobile_navigation_target: "emptyChatPanel", user_target: "emptyChatPanel"}}
-    = render 'empty_chat'
+  - if @chats.any?
+    .chat-panel{data: {mobile_navigation_target: "emptyChatPanel", user_target: "emptyChatPanel"}}
+      = render 'empty_chat'
+  - else
+    .create-chat-panel{data: {user_target: "createChatPanel"}}
+      .container.mt-4
+        %h1.mb-4 New Chat
+        = render 'form'
+        .mt-4
+          = link_to 'Back', chats_path, class: 'btn btn-secondary'
   .chat-panel.active{data: {mobile_navigation_target: "chatPanel", user_target: "chatPanel"}, style: 'display: none;'}
     = render 'direct_chat'

@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   end
   resources :chat_members
   resource :session
+  resources :registrations, only: [ :new, :create ]
   resources :passwords, param: :token
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

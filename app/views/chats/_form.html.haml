@@ -13,5 +13,13 @@
   .mb-3
     = f.label :description, class: 'form-label'
     = f.text_field :description, class: 'form-control'
+
+  .mb-3
+    = f.label :user_ids, 'Chat Members', class: 'form-label'
+    = f.select :user_ids, options_from_collection_for_select(User.where.not(id: current_user.id), :id, :name, @chat.user_ids),
+               { prompt: 'Select users to add to this chat' },
+               { multiple: true, class: 'form-select', size: 6 }
+    %small.form-text.text-muted Hold Ctrl/Cmd to select multiple users
+
   .mb-3
     = f.submit 'Save', class: 'btn btn-primary'

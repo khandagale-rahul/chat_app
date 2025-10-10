@@ -1,0 +1,58 @@
+.container
+  .row.justify-content-center
+    .col-md-6.col-lg-4
+      .card.shadow
+        .card-body
+          %h2.card-title.text-center.mb-4 Sign Up
+          - if flash[:alert]
+            .alert.alert-danger.alert-dismissible.fade.show
+              = flash[:alert]
+              %button.btn-close{"data-bs-dismiss" => "alert", "aria-label" => "Close"}
+
+          - if flash[:notice]
+            .alert.alert-success.alert-dismissible.fade.show
+              = flash[:notice]
+              %button.btn-close{"data-bs-dismiss" => "alert", "aria-label" => "Close"}
+
+          = form_with model: @user, url: registrations_path, local: true, class: "needs-validation", novalidate: true do |form|
+            - if @user.errors.any?
+              .alert.alert-danger
+                %h6 Please fix the following errors:
+                %ul.mb-0
+                  - @user.errors.full_messages.each do |message|
+                    %li= message
+
+            .mb-3
+              = form.label :name, "Name", class: "form-label"
+              = form.text_field :name, required: true, autofocus: true, placeholder: "Enter your full name", class: "form-control #{'is-invalid' if @user.errors[:name].any?}"
+              .invalid-feedback
+                Please provide your name.
+
+            .mb-3
+              = form.label :email_address, "Email Address", class: "form-label"
+              = form.email_field :email_address, required: true, autocomplete: "username", placeholder: "Enter your email address", class: "form-control #{'is-invalid' if @user.errors[:email_address].any?}"
+              .invalid-feedback
+                Please provide a valid email address.
+
+            .mb-3
+              = form.label :phone_number, "Phone Number", class: "form-label"
+              = form.telephone_field :phone_number, placeholder: "Enter your phone number (optional)", class: "form-control #{'is-invalid' if @user.errors[:phone_number].any?}"
+              .form-text Optional
+
+            .mb-3
+              = form.label :password, "Password", class: "form-label"
+              = form.password_field :password, required: true, autocomplete: "new-password", placeholder: "Create a password", maxlength: 72, class: "form-control #{'is-invalid' if @user.errors[:password].any?}"
+              .invalid-feedback
+                Please provide a password.
+
+            .mb-3
+              = form.label :password_confirmation, "Confirm Password", class: "form-label"
+              = form.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: "Confirm your password", maxlength: 72, class: "form-control #{'is-invalid' if @user.errors[:password_confirmation].any?}"
+              .invalid-feedback
+                Please confirm your password.
+
+            .d-grid
+              = form.submit "Sign Up", class: "btn btn-primary"
+
+          .text-center.mt-3
+            = link_to "Already have an account? Sign in", new_session_path, class: "text-decoration-none"

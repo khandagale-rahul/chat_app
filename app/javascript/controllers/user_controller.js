@@ -12,6 +12,7 @@ export default class extends Controller {
     this.typingTimer = null;
     this.typingUsers = new Set();
     this.isFirstPull = true;
+    this.checkActiveStatusInterval = null;
 
     this.subscription = consumer.subscriptions.create({
       channel: "UserChannel",
@@ -20,7 +21,7 @@ export default class extends Controller {
       connected: () => {
         this.updateLastSeen();
 
-        this.interval = setInterval(() => {
+        this.updateLastSeenInterval = setInterval(() => {
           this.updateLastSeen()
         }, 30000)
       },
@@ -48,6 +49,10 @@ export default class extends Controller {
 
     // Setup scroll listener for top detection
     this.setupScrollListener();
+
+    // Setup network status monitoring
+    this.updateNetworkStatus();
+    this.setupNetworkListeners();
   }
 
   disconnect() {
@@ -58,6 +63,23 @@ export default class extends Controller {
     const messagesContainer = document.getElementById('messages');
     if (messagesContainer && this.scrollHandler) {
       messagesContainer.removeEventListener('scroll', this.scrollHandler);
+    }
+
+    // Remove network event listeners
+    if (this.onlineHandler) {
+      window.removeEventListener('online', this.onlineHandler);
+    }
+    if (this.offlineHandler) {
+      window.removeEventListener('offline', this.offlineHandler);
+    }
+
+    // Clear all intervals
+    console.log(this.updateLastSeenInterval, this.checkActiveStatusInterval)
+    if (this.updateLastSeenInterval) {
+      clearInterval(this.updateLastSeenInterval);
+    }
+    if (this.checkActiveStatusInterval) {
+      clearInterval(this.checkActiveStatusInterval);
     }
   }
 
@@ -157,7 +179,7 @@ export default class extends Controller {
 
     this.checkActiveStatus();
 
-    this.interval = setInterval(() => {
+    this.checkActiveStatusInterval = setInterval(() => {
       this.checkActiveStatus()
     }, 30000)
   }
@@ -180,6 +202,11 @@ export default class extends Controller {
   }
 
   formSubmitted(event) {
+    event.preventDefault();
+    if (this.subscription) {
+      this.subscription.perform('create_message', { chat_id: this.chatId, message: this.inputTarget.value });
+    }
+
     this.addMessageOnChat(this.inputTarget.value, true, this.getChatTime(new Date()), true);
 
     setTimeout(() => {
@@ -285,6 +312,83 @@ export default class extends Controller {
 
       // Auto-scroll when typing indicator appears
       // this.scrollToBottom();
+    }
+  }
+
+  updateNetworkStatus() {
+    if (!navigator.onLine) {
+      this.disablePage();
+    } else {
+      this.enablePage();
+    }
+  }
+
+  setupNetworkListeners() {
+    this.onlineHandler = () => {
+      this.enablePage();
+    };
+
+    this.offlineHandler = () => {
+      this.disablePage();
+    };
+
+    window.addEventListener('online', this.onlineHandler);
+    window.addEventListener('offline', this.offlineHandler);
+  }
+
+  disablePage() {
+    document.body.style.pointerEvents = 'none';
+    document.body.style.opacity = '0.5';
+    document.body.setAttribute('data-network-offline', 'true');
+    this.showNetworkMessage();
+
+    // Disconnect WebSocket consumer
+    if (this.subscription) {
+      consumer.disconnect();
+    }
+  }
+
+  enablePage() {
+    document.body.style.pointerEvents = 'auto';
+    document.body.style.opacity = '1';
+    document.body.removeAttribute('data-network-offline');
+    this.hideNetworkMessage();
+
+    // Reconnect WebSocket consumer
+    if (this.subscription) {
+      consumer.connect();
+    }
+  }
+
+  showNetworkMessage() {
+    if (document.getElementById('network-status-message')) return;
+
+    const messageDiv = document.createElement('div');
+    messageDiv.id = 'network-status-message';
+    messageDiv.innerHTML = `
+      <div style="
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #dc3545;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        z-index: 9999;
+        font-weight: bold;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      ">
+        Network Issue - Please check your connection
+      </div>
+    `;
+    document.body.appendChild(messageDiv);
+  }
+
+  hideNetworkMessage() {
+    const messageDiv = document.getElementById('network-status-message');
+    if (messageDiv) {
+      messageDiv.remove();
     }
   }
 }

@@ -6,7 +6,6 @@ class UserChannel < ApplicationCable::Channel
   end
 
   def unsubscribed
-    stop_typing
   end
 
   def mark_all_chats_received
@@ -63,6 +62,19 @@ class UserChannel < ApplicationCable::Channel
       action: "chat_description",
       status: status
     })
+  end
+
+  def create_message(data)
+    chat = current_user.chats.find_by(id: data["chat_id"])
+    return unless chat
+
+    message = chat.messages.build(text: data["message"], sender: current_user)
+    unless message.save
+      UserChannel.broadcast_to(current_user, {
+        action: "error",
+        errors: message.errors.full_messages
+      })
+    end
   end
 
   private
